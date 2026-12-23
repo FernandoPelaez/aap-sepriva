@@ -1,5 +1,5 @@
 import { Component, inject, input, OnInit, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { ControlContainer, FormsModule, NgForm } from '@angular/forms';
 import { Api } from '@core/services/api';
 import { desglosar, formatear } from './direccion';
 
@@ -13,6 +13,7 @@ interface Colonia {
 @Component({
   selector: 'sp-domicilio',
   imports: [FormsModule],
+  viewProviders: [{ provide: ControlContainer, useExisting: NgForm }],
   templateUrl: './domicilio.html',
   styleUrl: './domicilio.scss'
 })

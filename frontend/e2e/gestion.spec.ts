@@ -9,6 +9,9 @@ test('flujo real de personal, servicios y asistencia', async ({ page }) => {
 
   const errores: string[] = [];
   page.on('pageerror', e => errores.push(e.name));
+  page.on('console', mensaje => {
+    if (mensaje.text().includes('NG01354')) errores.push('NG01354');
+  });
   const campo = (nombre: string) => page.getByLabel(nombre, { exact: true });
   const boton = (name: string) => page.getByRole('button', { name, exact: true });
   const enlace = (name: string) => page.getByRole('link', { name, exact: true });
