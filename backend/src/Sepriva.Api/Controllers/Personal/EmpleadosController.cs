@@ -12,6 +12,13 @@ public sealed class EmpleadosController(PersonalService service) : ControllerBas
     [HttpGet("{id:long}"), Requiere(Accesos.Expediente)]
     public Task<Expediente> Consultar(long id) => service.Consultar(id);
 
+    [HttpGet("{id:long}/pdf"), Requiere(Accesos.Expediente)]
+    public async Task<IActionResult> Descargar(long id, [FromServices] DescargaExpediente descarga)
+    {
+        var archivo = await descarga.Descargar(id);
+        return File(archivo.Contenido, "application/pdf", archivo.Nombre);
+    }
+
     [HttpPost, Requiere(Accesos.Alta)]
     public Task<long> Registrar(Alta datos) => service.Alta(datos);
 

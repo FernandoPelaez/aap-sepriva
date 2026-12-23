@@ -5,25 +5,23 @@
 </div>
 
 @if (listo()) {
-  @if (!id) {
-    <ol class="pasos" aria-label="Progreso del alta">
-      <li
-        [class.actual]="paso() === 1"
-        [class.completo]="paso() === 2"
-        [attr.aria-current]="paso() === 1 ? 'step' : null"
-      >
-        <span>{{ paso() === 1 ? '1' : '✓' }}</span>
-        Datos personales
-      </li>
-      <li
-        [class.actual]="paso() === 2"
-        [attr.aria-current]="paso() === 2 ? 'step' : null"
-      >
-        <span>2</span>
-        Domicilio e información laboral
-      </li>
-    </ol>
-  }
+  <ol class="pasos" aria-label="Progreso del formulario">
+    <li
+      [class.actual]="paso() === 1"
+      [class.completo]="paso() === 2"
+      [attr.aria-current]="paso() === 1 ? 'step' : null"
+    >
+      <span>{{ paso() === 1 ? '1' : '✓' }}</span>
+      Datos personales
+    </li>
+    <li
+      [class.actual]="paso() === 2"
+      [attr.aria-current]="paso() === 2 ? 'step' : null"
+    >
+      <span>2</span>
+      {{ id ? 'Domicilio' : 'Domicilio e información laboral' }}
+    </li>
+  </ol>
 
   <form ngNativeValidate (ngSubmit)="continuar()" autocomplete="off">
     <fieldset
@@ -109,28 +107,17 @@
               [(ngModel)]="datos.contactoEmergencia"
             >
           </label>
-          @if (id) {
-            <label class="ancho">
-              Domicilio
-              <textarea
-                name="domicilio"
-                rows="2"
-                maxlength="500"
-                [(ngModel)]="datos.domicilio"
-              ></textarea>
-            </label>
-          }
         </div>
       </div>
     </fieldset>
 
-    @if (!id) {
-      <fieldset
-        [hidden]="paso() !== 2"
-        [disabled]="paso() !== 2 || ocupado()"
-        aria-label="Domicilio e información laboral"
-      >
-        <sp-domicilio>
+    <fieldset
+      [hidden]="paso() !== 2"
+      [disabled]="paso() !== 2 || ocupado()"
+      aria-label="Domicilio"
+    >
+      <sp-domicilio [anterior]="datos.domicilio">
+        @if (!id) {
           <label>
             <span>Fecha de ingreso <b aria-hidden="true"></b></span>
             <input
@@ -141,9 +128,9 @@
               [(ngModel)]="fechaIngreso"
             >
           </label>
-        </sp-domicilio>
-      </fieldset>
-    }
+        }
+      </sp-domicilio>
+    </fieldset>
 
     <div class="acciones">
       <a class="boton cancelar" [routerLink]="ocupado() ? null : destino">Cancelar</a>
@@ -161,11 +148,11 @@
         type="submit"
         [disabled]="ocupado() || foto()?.procesando() || domicilio()?.consultando()"
       >
-        @if (id) {
-          Guardar
-        } @else if (paso() === 1) {
+        @if (paso() === 1) {
           Siguiente
           <sp-icono nombre="siguiente" />
+        } @else if (id) {
+          Guardar
         } @else {
           Dar de alta
         }

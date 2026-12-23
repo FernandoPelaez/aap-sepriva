@@ -101,7 +101,7 @@ export class Formulario {
       return;
     }
 
-    if (!this.id && this.paso() === 1) {
+    if (this.paso() === 1) {
       this.api.avisos.limpiar();
       this.cambiarPaso(2);
       return;
@@ -118,7 +118,16 @@ export class Formulario {
       return;
     }
 
-    const domicilio = this.id ? this.datos.domicilio : direccion?.texto ?? null;
+    if (direccion?.sinDesglosar && direccion.modificado && !direccion.reemplazar) {
+      this.api.avisos.mostrar('Confirma que deseas sustituir el domicilio anterior.', true);
+      return;
+    }
+
+    const domicilio = direccion?.modificado ? direccion.texto : null;
+    if (direccion?.modificado && !domicilio && this.datos.domicilio) {
+      this.api.avisos.mostrar('Captura el nuevo domicilio antes de guardar.', true);
+      return;
+    }
     if (domicilio && domicilio.length > 500) {
       this.api.avisos.mostrar('El domicilio completo supera los 500 caracteres. Abrevia los datos.', true);
       return;

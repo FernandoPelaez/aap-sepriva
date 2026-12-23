@@ -14,7 +14,7 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
-  margin-bottom: 24px;
+  margin-bottom: 18px;
 }
 
 small {
@@ -35,8 +35,8 @@ b::after {
   display: flex;
   align-items: center;
   list-style: none;
-  margin: 0 0 28px;
-  padding: 16px 0;
+  margin: 0 0 20px;
+  padding: 12px 0;
   border-block: 1px solid var(--borde);
   color: var(--muted);
   gap: 18px;
@@ -122,8 +122,8 @@ sp-fotografia {
 
 .acciones {
   border-top: 1px solid var(--borde);
-  margin-top: 28px;
-  padding-top: 20px;
+  margin-top: 20px;
+  padding-top: 16px;
 }
 
 .cancelar {

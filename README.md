@@ -104,10 +104,11 @@ Abre [Sepriva Gestión](http://127.0.0.1:4200/acceso). Angular envía las solici
 
 1. En **Usuarios y seguridad**, una cuenta autorizada crea roles, selecciona permisos y asigna cada cuenta a un solo rol. Cada usuario puede editar sus datos en **Mi cuenta**.
 2. En **Empleados**, busca por número o nombre antes de registrar un alta. Captura los datos personales y, con permiso de edición, la foto. Pulsa **Siguiente**, completa domicilio y fecha de ingreso, y confirma con **Dar de alta**. Puedes volver con **Anterior** sin perder lo capturado.
-3. Para una baja o un reingreso, abre el expediente existente. El historial se conserva. La antigüedad se calcula desde el último periodo.
+3. En el expediente, **Editar expediente** permite revisar los datos personales y el domicilio postal. **Descargar PDF** genera el historial en tamaño carta. Para una baja o un reingreso, abre ese mismo expediente. La antigüedad se calcula desde el último periodo.
 4. En **Configuración**, registra los servicios y vincula a los dos supervisores con sus expedientes una vez confirmados. Solo se requiere seleccionar al empleado una vez.
-5. En **Asistencias**, elige fecha, supervisor, clasificación y servicio. Selecciona un empleado y confirma con **Agregar empleado**. Repite para cada empleado del servicio. Usa **Corregir** para cambiar una referencia con un motivo y dejar evidencia.
-6. En **Reportes**, elige el tipo y los filtros. La semana se calcula de lunes a domingo. El intervalo personalizado admite otros cortes.
+5. En **Inicio** o **Asistencias**, pulsa **Registrar asistencia**. Elige fecha, supervisor, clasificación y servicio. Busca por nombre o número. El botón **Agregar empleado** de cada resultado registra la asistencia de inmediato y conserva la selección del servicio. Repite para cada empleado. En la consulta, **Corregir** exige un motivo y registra el cambio en auditoría.
+6. En el menú de usuario de la barra superior encontrarás **Mi cuenta** y **Cerrar sesión**. En pantallas pequeñas, abre los módulos con el botón de menú junto al logotipo.
+7. En **Reportes**, elige el tipo y los filtros. La semana se calcula de lunes a domingo. El intervalo personalizado admite otros cortes.
 
 ## 7. Verificación y despliegue
 

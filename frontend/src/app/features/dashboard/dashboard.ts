@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Sesion } from '@core/auth/sesion';
 import { Api } from '@core/services/api';
@@ -26,6 +26,11 @@ export class Dashboard {
   readonly permite = inject(Sesion).permite;
   readonly datos = signal<Resumen | null>(null);
   readonly fecha = fecha;
+  readonly fechaActual = computed(() => {
+    const dia = this.datos()?.fecha;
+    return dia ? new Intl.DateTimeFormat('es-MX', { dateStyle: 'full', timeZone: 'UTC' })
+      .format(new Date(dia + 'T00:00:00Z')) : '';
+  });
 
   constructor() {
     void this.api.get<Resumen>('reportes/inicio').then(r => this.datos.set(r ?? null));

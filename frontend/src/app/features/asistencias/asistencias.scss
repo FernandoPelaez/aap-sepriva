@@ -6,16 +6,6 @@
   flex: 1 1 238px;
 }
 
-.empleado {
-  flex: 1 1 270px;
-  overflow-wrap: anywhere;
-
-  strong {
-    display: block;
-    color: var(--navy);
-  }
-}
-
 @media (max-width: 650px) {
   .seleccion label:nth-child(n) {
     flex: 1 1 100%;

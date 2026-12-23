@@ -7,5 +7,8 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
     <PackageReference Include="AWSSDK.S3" Version="4.1.100.2" />
     <PackageReference Include="AWSSDK.StepFunctions" Version="4.1.100.1" />
+    <PackageReference Include="PDFsharp" Version="6.2.4" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+    <EmbeddedResource Include="Documentos/emblema.png" />
   </ItemGroup>
 </Project>

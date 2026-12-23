@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { comprobarEdicion } from './expediente';
 
 test('flujo real de personal, servicios y asistencia', async ({ page }) => {
   const usuario = process.env['E2E_USUARIO'];
@@ -21,6 +22,9 @@ test('flujo real de personal, servicios y asistencia', async ({ page }) => {
   await campo('Contraseña').fill(clave);
   await boton('Iniciar sesión').click();
   await ver('Inicio');
+  await enlace('Registrar asistencia').click();
+  await ver('Registrar asistencia');
+  await enlace('Inicio').click();
   const folio = Date.now().toString().slice(-6);
   const guardia = 'Prueba Operativa ' + folio;
   const responsable = 'Prueba Responsable ' + folio;
@@ -34,7 +38,7 @@ test('flujo real de personal, servicios y asistencia', async ({ page }) => {
   await page.route('**/api/codigos-postales/00000', route => route.fulfill({ status: 503 }));
 
   for (const [codigo, nombre] of [['001' + folio, guardia], ['002' + folio, responsable]]) {
-    await enlace('Empleados').click();
+    if (nombre !== guardia) await enlace('Empleados').click();
     await enlace('Registrar empleado').click();
     await boton('Siguiente').click();
     await expect(campo('Número de empleado')).toBeVisible();
@@ -58,7 +62,7 @@ test('flujo real de personal, servicios y asistencia', async ({ page }) => {
       await campo('Código postal').fill('81220');
       await expect(campo('Estado')).toHaveValue('Sinaloa');
       await expect(campo('Municipio')).toHaveValue('Ahome');
-      await expect(campo('Ciudad')).toHaveValue('Los Mochis');
+      await expect(campo('Ciudad o localidad')).toHaveValue('Los Mochis');
       await opcion('Colonia', 'Jiquilpan');
       await campo('Calle').fill('Calle de prueba');
       await boton('Anterior').click();
@@ -94,6 +98,7 @@ test('flujo real de personal, servicios y asistencia', async ({ page }) => {
   await boton('Confirmar reingreso').click();
   await expect(page.getByRole('cell', { name: 'Reingreso', exact: true })).toBeVisible();
 
+  await comprobarEdicion(page, '001' + folio);
   await enlace('Configuración').click();
   await boton('Servicios').click();
   const servicio = 'T-' + folio;
@@ -109,28 +114,31 @@ test('flujo real de personal, servicios y asistencia', async ({ page }) => {
   await expect(page.getByRole('cell', { name: responsable })).toBeVisible();
 
   await enlace('Asistencias').click();
+  await expect(boton('Consultar')).toBeVisible();
+  await enlace('Registrar asistencia').click();
+  await ver('Registrar asistencia');
+  await expect(boton('Consultar')).toHaveCount(0);
   await opcion('Supervisor', responsable);
   await opcion('Clasificación', 'Diurna');
   await opcion('Servicio', servicio + ' · Servicio de prueba');
   const elegir = async (empleado: string) => {
     await campo('Buscar por nombre o número').fill(empleado);
-    await page.getByRole('button', { name: new RegExp(empleado) }).click();
+    await page.getByRole('button', { name: new RegExp(empleado + '.*Agregar empleado') }).click();
   };
   const registradas = page.getByRole('cell', { name: 'Registrada' });
   await elegir(guardia);
-  await expect(registradas).toHaveCount(0);
-  await boton('Agregar empleado').click();
   await expect(registradas).toHaveCount(1);
-  await elegir(responsable);
-  await boton('Agregar empleado').click();
+  await elegir('002' + folio);
   await expect(registradas).toHaveCount(2);
   await elegir(guardia);
-  await expect(boton('Agregar empleado')).toBeDisabled();
+  await expect(page.getByRole('alert')).toContainText('ya está registrada');
+  await expect(registradas).toHaveCount(2);
   await opcion('Clasificación', 'Nocturna');
   await elegir(guardia);
-  await boton('Agregar empleado').click();
   await expect(registradas).toHaveCount(1);
   await expect(page.getByRole('cell', { name: 'Nocturna' })).toBeVisible();
+  await enlace('Volver a asistencias').click();
+  await expect(registradas).toHaveCount(3);
   await enlace('Reportes').click();
   await expect(page.getByRole('cell', { name: new RegExp(guardia) })).toHaveCount(2);
   await opcion('Periodo', 'Semanal');
@@ -149,6 +157,12 @@ test('flujo real de personal, servicios y asistencia', async ({ page }) => {
   await expect(boton('Abrir menú')).toBeVisible();
   expect(await page.evaluate(() => document.body.scrollWidth <= window.innerWidth)).toBe(true);
   await boton('Abrir menú').click();
+  await enlace('Asistencias').click();
+  await ver('Asistencias');
+  await boton('Menú de usuario').click();
+  await enlace('Mi cuenta').click();
+  await ver('Mi cuenta');
+  await boton('Menú de usuario').click();
   await boton('Cerrar sesión').click();
   await ver('Iniciar sesión');
   expect(errores).toEqual([]);

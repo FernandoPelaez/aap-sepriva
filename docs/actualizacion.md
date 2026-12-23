@@ -11,8 +11,15 @@ Desde la carpeta raíz del clon, usa PowerShell 7. Si tienes cambios locales, co
 ```powershell
 git status --short --branch
 git switch main
+$errores = 'backend/src/Sepriva.Api/Configuracion/Errores.cs'
+if (git status --porcelain -- $errores) {
+    git stash push -m 'Diagnóstico local previo de PostgreSQL' -- $errores
+    if ($LASTEXITCODE -ne 0) { throw 'No se pudo guardar la copia de Errores.cs.' }
+}
 git pull --ff-only origin main
 ```
+
+El bloque guarda en Git cualquier ajuste local de `Errores.cs` antes de actualizar. La versión publicada ya incluye el registro seguro de SQLSTATE y el identificador de solicitud para errores de servidor. Si tenías otros ajustes propios en ese archivo, revisa las diferencias con `git stash list` y `git stash show -p 'stash@{0}'` antes de recuperarlos.
 
 Compila con el SDK .NET 10, Node 24.15 o posterior de la rama 24 y npm 11. Si algún comando falla, resuelve el error antes de continuar.
 
@@ -28,6 +35,8 @@ npm run build
 npm test
 Set-Location ..
 ```
+
+Para los PDF en Windows, la API usa Arial regular y negrita de la carpeta de fuentes del sistema. En un servidor Debian o Ubuntu instala `fonts-dejavu-core` e incluye los dos archivos DejaVu Sans de `/usr/share/fonts/truetype/dejavu/` en la imagen de ejecución.
 
 Las [pruebas de integración y navegador](pruebas.md) requieren bases separadas, vacías y con sufijo `_pruebas`. Nunca las apuntes a la base de trabajo.
 
@@ -89,6 +98,8 @@ npm start
 Abre la ruta `/acceso` del servidor Angular del puerto 4200. Usa tu cuenta existente. Puedes verificar el total de activos en **Inicio** y consultar un expediente anterior sin modificarlo.
 
 - En **Registrar empleado**, la fotografía es opcional y requiere `expedientes.editar`. Se sube al endpoint privado después del alta. Si falla el envío, el empleado queda registrado y se puede reintentar desde su expediente.
-- En el segundo paso, prueba `81220` para ver las colonias de Los Mochis. Puedes cancelar antes de guardar. Los campos del domicilio se combinan en el texto existente, hasta 500 caracteres. La edición conserva el texto libre anterior.
-- En **Asistencias**, confirma cada selección con **Agregar empleado**. La clasificación diurna o nocturna pertenece a la lista. La clave de duplicado conserva fecha, supervisor, clasificación, periodo laboral del empleado y servicio.
+- En el alta o en **Editar expediente**, pulsa **Siguiente**. Prueba `81220` para ver las colonias de Los Mochis o usa **Consultar colonias** si el código ya estaba capturado. Puedes cancelar antes de guardar. Si el catálogo no responde, la captura queda disponible manualmente.
+- El domicilio sigue en la columna de texto existente. Si no lo modificas se conserva íntegro. Las direcciones en texto libre que no se puedan separar se muestran completas y requieren confirmación para sustituirlas. Las capturas nuevas admiten hasta 500 caracteres una vez combinados.
+- Con permiso de consulta del expediente, **Descargar PDF** genera un archivo tamaño carta en memoria. Verifica el nombre y el logotipo en la configuración de empresa. Si no hay logotipo se utiliza el emblema de Sepriva Gestión. Guarda las descargas únicamente en ubicaciones privadas autorizadas.
+- Usa **Registrar asistencia** desde **Inicio** o desde el encabezado de **Asistencias**. Seleccionar un resultado con **Agregar empleado** registra automáticamente la asistencia. Los filtros de consulta siguen en **Asistencias**. La clasificación diurna o nocturna pertenece a la lista. La clave de duplicado conserva fecha, supervisor, clasificación, periodo laboral del empleado y servicio.
 - El expediente y el reporte calculan la antigüedad al consultar. Se usa el periodo más reciente hasta la baja o el día civil de Mazatlán. Cada aniversario mensual se ajusta al último día del mes si falta el día original. Antes de cumplir un mes se muestran quincenas de 15 días, semanas y días. A partir de un mes se muestran años, meses y días sobrantes.

@@ -4,6 +4,9 @@
     <div><h1>{{ e.datos.nombreCompleto }}</h1><p>Núm. {{ e.numeroEmpleado }} · ID {{ e.id }} ·
       <span class="estado" [class]="e.activo ? 'verde' : 'rojo'">{{ e.activo ? 'Activo' : 'Inactivo' }}</span></p></div>
     <div class="acciones">
+      @if (permite('expedientes.consultar')) {
+        <a class="boton" [href]="'/api/empleados/' + e.id + '/pdf'" download>Descargar PDF</a>
+      }
       @if (permite('expedientes.editar')) {
         <a class="boton" [routerLink]="['/empleados/editar', e.id]">Editar expediente</a>
       }

@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Sesion } from '@core/auth/sesion';
 import { Api } from '@core/services/api';
 import { Buscador } from '@shared/components/buscador/buscador';
@@ -10,7 +11,7 @@ import { hoy } from '@shared/utilities/fechas';
 
 @Component({
   selector: 'sp-asistencias',
-  imports: [FormsModule, Buscador, Icono, ListaAsistencia],
+  imports: [FormsModule, RouterLink, Buscador, Icono, ListaAsistencia],
   templateUrl: './asistencias.html',
   styleUrl: './asistencias.scss'
 })
@@ -18,6 +19,7 @@ export class Asistencias {
   private readonly api = inject(Api);
 
   readonly permite = inject(Sesion).permite;
+  readonly registro = inject(ActivatedRoute).snapshot.data['registro'] === true;
 
   // Estado del componente
   readonly servicios = signal<Servicio[]>([]);
@@ -34,7 +36,7 @@ export class Asistencias {
   supervisorId: number | null = null;
   servicioId: number | null = null;
 
-  // Selección pendiente de confirmación o corrección
+  // Las correcciones requieren un motivo antes de guardarse.
   original: Presencia | null = null;
   persona: Persona | null = null;
   motivo = '';
@@ -51,8 +53,8 @@ export class Asistencias {
       this.api.get<Supervisor[]>('catalogos/supervisores')
     ]);
 
-    this.servicios.set(servicios ?? []);
-    this.supervisores.set(supervisores ?? []);
+    this.servicios.set((servicios ?? []).filter(s => !this.registro || s.activo));
+    this.supervisores.set((supervisores ?? []).filter(s => !this.registro || s.activo));
   }
 
   // Valida las condiciones necesarias para registrar una asistencia
@@ -66,31 +68,13 @@ export class Asistencias {
     );
   }
 
-  get duplicada() {
-    return !this.original && this.pagina()?.items.some(item =>
-      item.empleadoId === this.persona?.id &&
-      item.fecha === this.dia &&
-      item.supervisorId === this.supervisorId &&
-      item.jornada === this.jornada &&
-      item.servicioId === this.servicioId
-    );
-  }
-
-  cambiarFiltros() {
-    if (!this.original) {
-      this.persona = null;
-    }
-
-    void this.cargar();
-  }
-
   // Consulta las asistencias según los filtros seleccionados
   async cargar(pagina = 1) {
     const turno = ++this.turno;
 
     this.pagina.set(undefined);
 
-    if (!this.dia || !this.permite('asistencias.consultar')) {
+    if (!this.dia || !this.permite('asistencias.consultar') || (this.registro && !this.disponible)) {
       return;
     }
 
@@ -131,19 +115,31 @@ export class Asistencias {
   cancelar() {
     this.original = null;
     this.persona = null;
+    return this.cargar();
+  }
 
-    void this.cargar();
+  seleccionar(persona: Persona) {
+    if (this.ocupado() || !this.disponible) return;
+    if (this.original) {
+      this.persona = persona;
+      return;
+    }
+    if (this.pagina()?.items.some(item => item.empleadoId === persona.id)) {
+      this.api.avisos.mostrar('La asistencia ya está registrada en este servicio.', true);
+      return;
+    }
+    void this.registrar(persona);
   }
 
   // Registra una asistencia nueva o corrige una existente
-  async registrar() {
-    if (this.ocupado() || !this.disponible || !this.persona || this.duplicada) {
+  async registrar(persona: Persona) {
+    if (this.ocupado() || !this.disponible) {
       return;
     }
 
     const autorizado = this.original
       ? !!this.motivo && this.permite('asistencias.corregir')
-      : this.permite('asistencias.registrar');
+      : this.registro && this.permite('asistencias.registrar');
 
     if (!autorizado) {
       return;
@@ -156,7 +152,7 @@ export class Asistencias {
       jornada: this.jornada,
       supervisorId: this.supervisorId,
       servicioId: this.servicioId,
-      empleadoId: this.persona.id
+      empleadoId: persona.id
     };
 
     const id = this.original
@@ -173,7 +169,7 @@ export class Asistencias {
           : 'Asistencia registrada.'
       );
 
-      this.cancelar();
+      await this.cancelar();
     }
 
     this.ocupado.set(false);

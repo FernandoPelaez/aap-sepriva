@@ -48,6 +48,7 @@
 *.jpg
 *.jpeg
 *.png
+!backend/src/Sepriva.Infrastructure/Documentos/emblema.png
 *.webp
 *.heic
 *.sql

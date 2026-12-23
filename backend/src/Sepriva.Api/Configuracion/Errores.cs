@@ -6,16 +6,39 @@ public sealed class Errores(RequestDelegate next, ILogger<Errores> logger)
 {
     public async Task InvokeAsync(HttpContext ctx)
     {
-        try { await next(ctx); }
-        catch (OperationCanceledException) when (ctx.RequestAborted.IsCancellationRequested) { }
+        try
+        {
+            await next(ctx);
+        }
+        catch (OperationCanceledException) when (ctx.RequestAborted.IsCancellationRequested)
+        {
+            // El cliente canceló la solicitud.
+        }
         catch (Exception ex) when (!ctx.Response.HasStarted)
         {
-            var (code, message) = Traducir(ex.GetBaseException());
+            var causa = ex.GetBaseException();
+            var (code, message) = Traducir(causa);
             if (code >= 500)
-                logger.LogError("Error {Tipo} en solicitud {Id}", ex.GetType().Name, ctx.TraceIdentifier);
+            {
+                Registrar(causa, ctx.TraceIdentifier);
+            }
+
             ctx.Response.StatusCode = code;
             await ctx.Response.WriteAsJsonAsync(new { mensaje = message });
         }
+    }
+
+    private void Registrar(Exception causa, string solicitud)
+    {
+        // El mensaje y el detalle de PostgreSQL pueden contener datos del expediente.
+        if (causa is PostgresException postgres)
+        {
+            logger.LogError("Error de PostgreSQL SQLSTATE {SqlState} en solicitud {Id}",
+                postgres.SqlState, solicitud);
+            return;
+        }
+
+        logger.LogError("Error {Tipo} en solicitud {Id}", causa.GetType().Name, solicitud);
     }
 
     private static (int, string) Traducir(Exception ex) => ex switch

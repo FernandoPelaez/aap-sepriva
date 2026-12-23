@@ -1,3 +1,11 @@
 .opciones { border: 1px solid var(--borde); background: white; max-height: 220px; overflow: auto; }
 .opciones button.plano, .opciones p { padding: 12px; width: 100%; text-align: left; justify-content: start; white-space: normal; }
 .opciones button + button { border-top: 1px solid var(--borde); border-radius: 0; }
+.opciones button { flex-wrap: wrap; overflow-wrap: anywhere; }
+.accion {
+  margin-left: auto;
+  border-radius: var(--radio);
+  padding: 8px 12px;
+  background: var(--azul);
+  color: white;
+}

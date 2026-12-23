@@ -84,7 +84,9 @@ public sealed class PersonalService(IStore db, Auditoria audit, Reloj reloj)
         e.Rfc = Texto.Identificador(datos.Rfc, "RFC");
         e.Nss = Texto.Identificador(datos.Nss, "NSS");
         e.FechaNacimiento = datos.FechaNacimiento;
-        e.Domicilio = Texto.Opcional(datos.Domicilio);
+        // Una edición sin cambios de domicilio conserva incluso el texto libre anterior.
+        if (datos.Domicilio is not null)
+            e.Domicilio = Texto.Opcional(datos.Domicilio);
         e.Telefono = Texto.Opcional(datos.Telefono);
         e.ContactoEmergencia = Texto.Opcional(datos.ContactoEmergencia);
         if (await db.Any(db.Query<Empleado>().Where(x => x.Id != e.Id &&

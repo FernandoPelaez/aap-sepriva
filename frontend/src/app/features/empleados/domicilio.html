@@ -1,3 +1,17 @@
+@if (sinDesglosar) {
+  <div class="anterior">
+    <strong>Domicilio registrado</strong>
+    <p>{{ anterior() }}</p>
+    @if (modificado) {
+      <label>
+        <input type="checkbox" name="reemplazar" [(ngModel)]="reemplazar">
+        Sustituir el domicilio registrado por los datos capturados
+      </label>
+    } @else {
+      <p>Se conservará al guardar. Completa los campos de abajo solo si deseas sustituirlo.</p>
+    }
+  </div>
+}
 <div class="ubicacion">
   <label>
     Código postal
@@ -30,7 +44,7 @@
     >
   </label>
   <label>
-    Ciudad
+    Ciudad o localidad
     <input
       name="ciudad"
       maxlength="100"
@@ -50,6 +64,8 @@
   }
   @if (consultando() || colonias().length) {
     <button class="plano" type="button" (click)="manual()">Capturar manualmente</button>
+  } @else if (codigo.length === 5) {
+    <button class="plano" type="button" (click)="buscar(codigo)">Consultar colonias</button>
   }
 </div>
 

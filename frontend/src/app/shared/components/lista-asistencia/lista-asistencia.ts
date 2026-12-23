@@ -3,7 +3,12 @@ import { Pagina, Presencia } from '@shared/models/comunes';
 import { fecha } from '@shared/utilities/fechas';
 import { Paginador } from '../paginador/paginador';
 
-@Component({ selector: 'sp-lista-asistencia', imports: [Paginador], templateUrl: './lista-asistencia.html' })
+@Component({
+  selector: 'sp-lista-asistencia',
+  imports: [Paginador],
+  templateUrl: './lista-asistencia.html',
+  styleUrl: './lista-asistencia.scss'
+})
 export class ListaAsistencia {
   readonly datos = input.required<Pagina<Presencia>>();
   readonly editable = input(false);

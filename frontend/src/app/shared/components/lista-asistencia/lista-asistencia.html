@@ -4,10 +4,13 @@
   </tr></thead>
   <tbody>
     @for (a of datos().items; track a.id) {
-      <tr><td>{{ fecha(a.fecha) }}</td><td>{{ a.jornada === 'diurna' ? 'Diurna' : 'Nocturna' }}</td>
-        <td>{{ a.claveServicio }}<small>{{ a.servicio }}</small></td>
-        <td>{{ a.empleado }}<small>{{ a.numeroEmpleado }}</small></td><td>{{ a.supervisor }}</td>
-        <td><span class="estado verde">Registrada</span></td>
+      <tr>
+        <td class="fecha">{{ fecha(a.fecha) }}</td>
+        <td class="jornada">{{ a.jornada === 'diurna' ? 'Diurna' : 'Nocturna' }}</td>
+        <td class="servicio">{{ a.claveServicio }}<small>{{ a.servicio }}</small></td>
+        <td class="persona">{{ a.empleado }}<small>{{ a.numeroEmpleado }}</small></td>
+        <td class="supervisor"><span>Supervisor</span>{{ a.supervisor }}</td>
+        <td class="resultado"><span class="estado verde">Registrada</span></td>
         @if (editable()) { <td><button class="plano" (click)="corregir.emit(a)">Corregir</button></td> }
       </tr>
     } @empty { <tr><td class="vacio" [attr.colspan]="editable() ? 7 : 6">Sin asistencias para esta consulta.</td></tr> }

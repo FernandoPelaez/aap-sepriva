@@ -88,15 +88,17 @@ Si ya dispones de un Chromium compatible, indica en `CHROMIUM_PATH` la ruta abso
 | --- | --- |
 | Instalador SQL | Bases de pruebas nuevas en PostgreSQL 17.12 con btree_gist 1.7. Se comprobó la aceptación de Ñ y el rechazo de caracteres inválidos en el RFC. |
 | Compilación .NET 10 Release | 6 proyectos, analizadores del SDK habilitados, 0 errores y 0 advertencias de compilación. |
-| xUnit | 22 casos unitarios y 6 de integración, incluido el recorrido con ASP.NET Core y PostgreSQL. El contrato HTTP de Postali se prueba con respuestas simuladas. |
-| Angular | Comprobación estricta de plantillas y tipos, compilación de producción y 10 pruebas Vitest en 3 archivos. |
-| Navegador | 1 recorrido Playwright con Chromium 156, Angular, API Release y PostgreSQL. Comprobaciones adicionales del catálogo local y de ambos pasos entre 320 y 1366 píxeles. |
+| xUnit | 22 casos unitarios y 10 de integración, incluido el recorrido con ASP.NET Core y PostgreSQL. El contrato HTTP de Postali se prueba con respuestas simuladas. |
+| Angular | Comprobación estricta de plantillas y tipos, compilación de producción y 16 pruebas Vitest en 4 archivos. |
+| Navegador | 1 recorrido Playwright con Chromium 156, Angular, API Release y PostgreSQL. Revisión adicional de Inicio, edición y captura de asistencias en diez anchos entre 320 y 1536 píxeles. |
 | Dependencias | npm audit y NuGet con transitivas no informaron vulnerabilidades conocidas en las fuentes consultadas durante la revisión. |
 | AWS | Se verificó la respuesta 503 sin configuración. No se solicitó, generó ni descargó un respaldo real. |
 
-La prueba integral comprueba creación, edición, código con ceros, alta fallida con reversión, baja, reingreso, reinicio de antigüedad, historial, supervisor, activación de servicios, asistencia concurrente, corrección, reportes, auditoría, protección CSRF, permisos retirados en una sesión, desactivación de cuenta, cierre y rechazo de la cookie anterior. Se solicitó también el documento OpenAPI.
+La prueba integral comprueba creación, edición, código con ceros, alta fallida con reversión, baja, reingreso, reinicio de antigüedad, historial, supervisor, activación de servicios, asistencia concurrente, corrección, reportes, auditoría, protección CSRF, permisos retirados en una sesión, desactivación de cuenta, cierre y rechazo de la cookie anterior. Se solicitó también el documento OpenAPI. El middleware se probó con excepciones de PostgreSQL simuladas para 28P01, 23505 y 23514, verificando el estado HTTP, el cuerpo y los datos de diagnóstico.
 
-El navegador cubre acceso, dos altas ficticias, fotografía sintética, navegación entre pasos, baja, reingreso, servicio temporal, supervisor, dos empleados en la misma lista, rechazo de duplicados, clasificación nocturna, consultas diaria y semanal, antigüedad, auditoría, inicio, menú móvil y salida. Se simulan dos respuestas postales en Playwright para probar el selector y la captura manual sin depender de internet. La consulta con datos reales de SEPOMEX se verificó por separado con el catálogo local.
+El navegador cubre acceso, dos altas ficticias, fotografía sintética, navegación entre pasos, búsqueda, edición, descarga de PDF, baja, reingreso, servicio temporal, supervisor, dos empleados en la misma lista, rechazo de duplicados, clasificación nocturna, consultas diaria y semanal, antigüedad, auditoría, inicio, menú móvil y salida. Se simulan dos respuestas postales en Playwright para probar el selector y la captura manual sin depender de internet. La consulta durante la edición con el código 01030 se verificó por separado con el catálogo local de SEPOMEX. También se comprobó la conservación literal del texto libre, la confirmación para sustituirlo, la selección automática de asistencia, el filtro de servicios y supervisores activos, la corrección con motivo y una sesión con permisos limitados.
+
+Se abrieron cuatro PDF descargados por Chromium con datos ficticios. Se comprobaron las dimensiones de 612 × 792 puntos, el texto seleccionable, acentos y Ñ, la fotografía de prueba, el emblema, la numeración y los márgenes. Los ejemplos de 1, 10 y 29 periodos ocuparon respectivamente 1, 2 y 3 páginas. Se verificó que el expediente no pudiera descargarse sin sesión (401) ni sin permiso (403) y que una generación autorizada produjera un evento de auditoría. La prueba de PDF en .NET vuelve a abrir un documento con texto histórico largo y verifica cada página carta.
 
 ## 4. Límites de la verificación
 

@@ -14,6 +14,8 @@ export class Icono {
     menu: 'M3 6h18 M3 12h18 M3 18h18',
     buscar: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0 M15 15l6 6',
     mas: 'M5 12h14 M12 5v14',
+    activo: 'M16 21v-2a5 5 0 0 0-5-5H8a5 5 0 0 0-5 5v2 M13.5 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M16 9l2 2 4-5',
+    inactivo: 'M16 21v-2a5 5 0 0 0-5-5H8a5 5 0 0 0-5 5v2 M13.5 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M16 9h6',
     fecha: 'M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4',
     siguiente: 'M5 12h14 M13 6l6 6-6 6',
     cuenta: 'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21a8 7 0 0 1 16 0'

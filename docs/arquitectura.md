@@ -40,14 +40,18 @@ Los mapeos declaran esquema y nombres explícitos, identidad BIGINT, identificad
 
 - El alta, la baja, el reingreso, los cambios en catálogos y las asistencias se confirman con su evento en una transacción serializable. Un conflicto concurrente devuelve 409 y requiere volver a consultar antes de repetir la acción.
 - El número de empleado es texto inmutable en la API. Hay una sola identidad por expediente. La vista calcula los días desde el inicio del último periodo hasta hoy o su fecha de baja. La aplicación convierte esa duración en años, meses y días mediante aniversarios de calendario. Antes del primer mes se usan quincenas de 15 días, semanas y días. El día del ingreso produce cero días transcurridos. El resultado no es un cálculo jurídico.
-- Para el alta, la API valida el código postal y consulta el catálogo a través de `ICatalogoPostal`. Los adaptadores de infraestructura permiten usar un archivo privado de SEPOMEX o Postali por HTTPS. El domicilio se conserva en la columna de texto existente. La [guía de actualización](actualizacion.md) detalla la configuración y los límites de uso.
+- En el alta y la edición, la API valida el código postal y consulta el catálogo a través de `ICatalogoPostal`. Los adaptadores de infraestructura permiten usar un archivo privado de SEPOMEX o Postali por HTTPS. El componente de domicilio reconoce la dirección formateada previamente. Se conserva la columna de texto existente. Si el formato habitual pierde información, se guarda una línea etiquetada por campo. Un domicilio nulo en la edición conserva el valor anterior. La [guía de actualización](actualizacion.md) detalla la configuración y los límites de uso.
 - Se conserva la convención de los adjuntos de no programar altas ni bajas futuras. La vista determina el estado a partir del último periodo abierto. El día de baja todavía admite asistencia histórica. El siguiente periodo debe comenzar después del cierre.
-- El registro se identifica por fecha, supervisor y clasificación. Una asistencia se identifica por registro, periodo y servicio. La pantalla confirma cada selección con **Agregar empleado** y permite varios empleados por servicio. No se administran jornadas individuales. El contador de inicio mide filas de asistencia, no personas distintas.
+- El registro se identifica por fecha, supervisor y clasificación. Una asistencia se identifica por registro, periodo y servicio. La ruta de captura `/asistencias/registrar` guarda cada selección de **Agregar empleado** y permite varios empleados por servicio. La consulta y la corrección permanecen en `/asistencias`. No se administran jornadas individuales. El contador de inicio mide filas de asistencia, no personas distintas.
 - Un cambio auditado conserva la referencia anterior y la nueva. Cuando cambia la fecha se usa otro encabezado y se preserva el original. Las opciones de motivo son categorías fijas para evitar texto sensible en auditoría.
 - Un supervisor referencia a un empleado. El usuario que captura es independiente del supervisor. El esquema no vincula automáticamente una cuenta a un expediente. No puede garantizarse que una cuenta solo capture para sí misma sin una decisión adicional. No se ha creado esa asociación.
 - El contacto de emergencia usa el campo de 20 caracteres existente, tratado como teléfono. No existe una columna separada para el nombre del contacto. Los documentos adjuntos de identidad quedan fuera del alcance.
 - El sistema conserva la zona America/Mazatlan y admite un empleado en servicios distintos para la misma clasificación, tal como permite el original. Otro supervisor puede generar otra cabecera. Estos comportamientos y la fecha de baja inclusiva siguen pendientes de ratificación. Una unicidad transversal distinta requiere autorización y pruebas de concurrencia.
 - La regla de no iniciar un reingreso ordinario sin baja se valida en Application y Domain. El SQL permite datos históricos incompletos de importación. PostgreSQL protege las fechas y el no solapamiento, sin exigir una baja previa a ese primer reingreso histórico. Tampoco bloquea por sí solo servicios desactivados o fechas futuras. No se añadieron triggers sin aprobación. Mantener los accesos de escritura restringidos a la API.
+
+## Expedientes imprimibles
+
+`DescargaExpediente` reutiliza la consulta autorizada, la fecha civil, la lectura de imágenes privadas y el historial existente. El adaptador `ExpedientePdf` compone el documento en memoria con texto seleccionable, separación de secciones y repetición del encabezado al continuar una tabla. El archivo `Documentos/emblema.png` reproduce el SVG de `frontend/src/assets/emblema.svg` a 220 píxeles de ancho y se incrusta en el ensamblado. El logotipo configurado por la empresa tiene prioridad.
 
 ## Versiones y dependencias
 
@@ -58,8 +62,10 @@ Los mapeos declaran esquema y nombres explícitos, identidad BIGINT, identificad
 | PostgreSQL 17.12 | Rama mantenida, probada con `btree_gist` 1.7 para la exclusión de periodos. |
 | Microsoft.AspNetCore.OpenApi | Contrato JSON nativo del API. Cookies, antiforgery, PasswordHasher, límites de peticiones y memoria caché usan la plataforma ASP.NET Core. |
 | AWSSDK.StepFunctions y AWSSDK.S3 | Clientes oficiales para solicitar, verificar y descargar respaldos sin claves incrustadas. |
+| [PDFsharp 6.2.4](https://www.nuget.org/packages/PDFsharp/6.2.4) | Biblioteca de empira, edición multiplataforma con destino nativo `net10.0` y licencia MIT para esta versión. No inicia un navegador ni requiere un servicio externo. Revisar cambios de licencia, mantenimiento y compatibilidad antes de actualizar. |
+| System.Security.Cryptography.Pkcs 10.0.16 | Se fija la dependencia de PDFsharp para evitar la versión 8.0.1 afectada por GHSA-846f-f764-76mx y GHSA-2fmv-rv2c-59x7. |
 | Angular 22.3.4, CLI y builder 22.3.2 | Componentes, formularios, enrutamiento y compilación. Sin biblioteca visual externa. |
-| TypeScript 6.0.3, Node 24.24.0, npm 11.21.3 | Combinación utilizada en la compilación. RxJS gestiona HTTP y tslib aporta las utilidades del compilador. |
+| TypeScript 6.0.3, Node 24.22.3, npm 11.19.1 | Combinación utilizada en la compilación. RxJS gestiona HTTP y tslib aporta las utilidades del compilador. |
 | xUnit, su adaptador, Microsoft.NET.Test.Sdk y Microsoft.AspNetCore.Mvc.Testing | Pruebas de dominio y servidor ASP.NET Core real en memoria enlazado a PostgreSQL. |
 | Vitest, jsdom, Playwright y tipos de Node | Pruebas Angular y automatización del navegador. Solo desarrollo. |
 

@@ -46,9 +46,9 @@ public sealed class FlujoTests
             (await client.PostAsJsonAsync("/api/empleados", invalida)).StatusCode);
         var otro = await Crear(client, "empleados", new { numeroEmpleado = "0002",
             datos = new { nombreCompleto = "Otra persona de prueba" }, alta.fechaIngreso });
-        var edit = await client.PutAsJsonAsync($"/api/empleados/{id}", alta.datos with
+        var edit = await client.PutAsJsonAsync($"/api/empleados/{id}", new
         {
-            nombreCompleto = "Prueba actualizada"
+            nombreCompleto = "Prueba actualizada", alta.datos.rfc
         });
         edit.EnsureSuccessStatusCode();
         var expediente = await Get(client, $"empleados/{id}");
@@ -66,12 +66,26 @@ public sealed class FlujoTests
         Assert.Equal("4 días", expediente.GetProperty("antiguedad").GetString());
         Assert.Equal(2, expediente.GetProperty("historial").GetArrayLength());
         Assert.Equal(id, expediente.GetProperty("id").GetInt64());
+        await DescargarPdf(client, id);
         await Asistencias(client, hoy, id, otro);
         var dashboard = await Get(client, "reportes/inicio");
         Assert.Equal(2, dashboard.GetProperty("total").GetInt32());
         Assert.Equal(3, dashboard.GetProperty("asistencias").GetInt32());
         foreach (var tipo in new[] { "activos", "inactivos", "altas", "bajas", "antiguedad" })
             await Get(client, $"reportes/laboral?tipo={tipo}&desde={hoy.AddDays(-31):yyyy-MM-dd}&hasta={hoy:yyyy-MM-dd}");
+    }
+
+    private static async Task DescargarPdf(HttpClient client, long id)
+    {
+        using var respuesta = await client.GetAsync($"/api/empleados/{id}/pdf");
+        respuesta.EnsureSuccessStatusCode();
+        Assert.True(respuesta.Headers.CacheControl?.NoStore);
+        Assert.Equal("application/pdf", respuesta.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("Expediente_Empleado_0001.pdf", respuesta.Content.Headers.ContentDisposition?.FileNameStar);
+        var bytes = await respuesta.Content.ReadAsByteArrayAsync();
+        Assert.True(bytes.AsSpan().StartsWith("%PDF-"u8));
+        Assert.Contains("expediente.descargar", (await Get(client, "auditoria")).ToString());
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/empleados/0/pdf")).StatusCode);
     }
 
     private static async Task Asistencias(HttpClient client, DateOnly hoy, long id, long otro)
@@ -113,6 +127,7 @@ public sealed class FlujoTests
     private static async Task Seguridad(Entorno app, HttpClient client)
     {
         using var consulta = app.CreateClient();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await consulta.GetAsync("/api/empleados/1/pdf")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await consulta.GetAsync("/api/codigos-postales/01030")).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await consulta.PostAsJsonAsync("/api/sesion/entrar", new { })).StatusCode);
         var rolId = await Crear(client, "roles", new { nombre = "Prueba limitada", permisos = new[] { "empleados.listar" } });
@@ -122,6 +137,7 @@ public sealed class FlujoTests
         await Entrar(consulta, cuenta.nombreUsuario, clave);
         Assert.Equal(HttpStatusCode.OK, (await consulta.GetAsync("/api/empleados?buscar=Prueba")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await consulta.GetAsync("/api/empleados/1")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await consulta.GetAsync("/api/empleados/1/pdf")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await consulta.GetAsync("/api/codigos-postales/01030")).StatusCode);
         var quitar = await client.PutAsJsonAsync($"/api/roles/{rolId}",
             new { nombre = "Prueba limitada", permisos = Array.Empty<string>() });

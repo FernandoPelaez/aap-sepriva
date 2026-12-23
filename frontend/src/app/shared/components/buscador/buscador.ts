@@ -7,6 +7,8 @@ export class Buscador implements OnChanges, OnDestroy {
   private readonly api = inject(Api);
   readonly dia = input('');
   readonly etiqueta = input('Buscar por nombre o número');
+  readonly accion = input('');
+  readonly contexto = input('');
   readonly bloqueado = input(false);
   readonly elegir = output<Persona>();
   readonly opciones = signal<Persona[] | null>(null);

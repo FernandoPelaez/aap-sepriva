@@ -5,7 +5,10 @@
 @if (opciones(); as personas) {
   <div class="opciones">
     @for (p of personas; track p.id) {
-      <button class="plano" type="button" (click)="seleccionar(p)">{{ p.numeroEmpleado }} · {{ p.nombreCompleto }}</button>
+      <button class="plano" type="button" (click)="seleccionar(p)" [disabled]="bloqueado()">
+        <span>{{ p.numeroEmpleado }} · {{ p.nombreCompleto }}</span>
+        @if (accion()) { <span class="accion">{{ accion() }}</span> }
+      </button>
     } @empty { <p>No se encontraron empleados.</p> }
   </div>
 }

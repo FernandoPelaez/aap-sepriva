@@ -1,6 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '@core/services/api';
+import { desglosar, formatear } from './direccion';
 
 interface Colonia {
   nombre: string;
@@ -15,7 +16,11 @@ interface Colonia {
   templateUrl: './domicilio.html',
   styleUrl: './domicilio.scss'
 })
-export class Domicilio {
+export class Domicilio implements OnInit {
+  readonly anterior = input<string | null>(null);
+  private inicial: string | null = null;
+  sinDesglosar = false;
+  reemplazar = false;
   private readonly api = inject(Api);
   private consulta = 0;
   readonly colonias = signal<Colonia[]>([]);
@@ -33,8 +38,21 @@ export class Domicilio {
   entreCalles = '';
   seleccion: Colonia | null = null;
 
+  ngOnInit() {
+    const anterior = this.anterior();
+    if (!anterior) return;
+    const datos = desglosar(anterior);
+    if (datos) {
+      Object.assign(this, datos);
+      this.inicial = formatear(this);
+    } else {
+      this.sinDesglosar = true;
+    }
+  }
+
   async buscar(codigo: string) {
     const consulta = ++this.consulta;
+    const mismaZona = this.codigo === codigo;
     this.codigo = codigo;
     this.mensaje.set('');
     this.consultando.set(false);
@@ -64,6 +82,14 @@ export class Domicilio {
     }
 
     this.colonias.set(resultados);
+    if (mismaZona && this.colonia) {
+      const actual = resultados.find(c => c.nombre === this.colonia &&
+        c.estado === this.estado && c.municipio === this.municipio);
+      if (actual) {
+        this.seleccion = actual;
+        return;
+      }
+    }
     this.elegir(resultados.length === 1 ? resultados[0] : null);
   }
 
@@ -88,18 +114,11 @@ export class Domicilio {
     this.mensaje.set('Captura manual activada.');
   }
 
+  get modificado() {
+    return formatear(this) !== this.inicial;
+  }
+
   get texto(): string | null {
-    const partes = [
-      this.calle.trim(),
-      this.exterior.trim() && 'núm. ' + this.exterior.trim(),
-      this.interior.trim() && 'int. ' + this.interior.trim(),
-      this.entreCalles.trim() && 'entre ' + this.entreCalles.trim(),
-      this.colonia.trim() && 'col. ' + this.colonia.trim(),
-      this.ciudad.trim(),
-      this.municipio.trim(),
-      this.estado.trim(),
-      this.codigo && 'C.P. ' + this.codigo
-    ];
-    return partes.filter(Boolean).join(', ') || null;
+    return formatear(this);
   }
 }

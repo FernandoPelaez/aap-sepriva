@@ -24,6 +24,35 @@ describe('Captura del domicilio', () => {
 
   afterEach(() => http.verify());
 
+  it('recupera el alta y conserva la localidad al consultar el mismo código en edición', async () => {
+    const fixture = TestBed.createComponent(Domicilio);
+    const texto = 'Prueba, núm. 001, int. B, entre Uno y Dos, col. Axotla, ' +
+      'Localidad manual, Álvaro Obregón, Ciudad de México, C.P. 01030';
+    fixture.componentRef.setInput('anterior', texto);
+    fixture.detectChanges();
+    const edicion = fixture.componentInstance;
+    expect(edicion.modificado).toBe(false);
+    expect(edicion.codigo).toBe('01030');
+    expect(edicion.exterior).toBe('001');
+    const consulta = edicion.buscar(edicion.codigo);
+    http.expectOne('/api/codigos-postales/01030').flush([colonia, { ...colonia, nombre: 'Florida' }]);
+    await consulta;
+    expect(edicion.seleccion?.nombre).toBe('Axotla');
+    expect(edicion.texto).toBe(texto);
+    edicion.interior = 'C';
+    expect(edicion.modificado).toBe(true);
+    expect(edicion.texto).toBe(texto.replace('int. B', 'int. C'));
+  });
+
+  it('respeta el domicilio anterior de texto libre sin consultar ni inferir campos', () => {
+    const fixture = TestBed.createComponent(Domicilio);
+    fixture.componentRef.setInput('anterior', 'Frente al parque, casa número 16');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.sinDesglosar).toBe(true);
+    expect(fixture.componentInstance.modificado).toBe(false);
+    expect(fixture.componentInstance.reemplazar).toBe(false);
+  });
+
   it('conserva el cero inicial y no envía el resto del domicilio', async () => {
     expect(domicilio.texto).toBeNull();
     domicilio.calle = 'Calle de prueba';

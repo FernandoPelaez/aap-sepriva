@@ -22,6 +22,7 @@ public static class Modulos
         services.AddSingleton<Reloj>();
         services.AddScoped<Auditoria>();
         services.AddScoped<PersonalService>();
+        services.AddScoped<DescargaExpediente>();
         services.AddScoped<CodigosPostales>();
         services.AddScoped<AsistenciasService>();
         services.AddScoped<ReportesService>();

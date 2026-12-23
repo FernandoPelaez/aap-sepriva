@@ -1,8 +1,37 @@
-<button class="plano menu" aria-label="Abrir menú" (click)="abrir.emit()"><sp-icono nombre="menu" /></button>
-<div class="fecha"><sp-icono nombre="fecha" /><span>{{ fecha }}</span></div>
-@if (sesion.perfil(); as cuenta) {
-  <a routerLink="/cuenta">
-    <span class="inicial">{{ cuenta.nombreCompleto.slice(0, 1) }}</span>
-    <span>{{ cuenta.nombreCompleto }}<small>{{ cuenta.rol }}</small></span>
-  </a>
-}
+<header>
+  <button class="abrir" [attr.aria-label]="menu() === 'modulos' ? 'Cerrar menú' : 'Abrir menú'"
+    aria-controls="modulos" [attr.aria-expanded]="menu() === 'modulos'" (click)="alternar('modulos')">
+    <sp-icono nombre="menu" />
+  </button>
+  <div class="marca">
+    <img src="assets/emblema.svg" alt="">
+    <span>Sepriva <small>Gestión</small></span>
+  </div>
+  <nav id="modulos" aria-label="Navegación principal" [class.abierto]="menu() === 'modulos'">
+    @for (item of secciones; track item.ruta) {
+      @if (sesion.permite(...item.permisos)) {
+        <a [routerLink]="item.ruta" routerLinkActive="actual" ariaCurrentWhenActive="page"
+          [class.expediente]="item.ruta === '/empleados' && expediente" (click)="cerrar()">
+          {{ item.nombre }}
+        </a>
+      }
+    }
+  </nav>
+  @if (sesion.perfil(); as cuenta) {
+    <div class="usuario">
+      <button class="perfil" aria-label="Menú de usuario" [attr.aria-expanded]="menu() === 'cuenta'"
+        (click)="alternar('cuenta')">
+        <span class="inicial">{{ cuenta.nombreCompleto.slice(0, 1) }}</span>
+        <span class="nombre">{{ cuenta.nombreCompleto }}<small>{{ cuenta.rol }}</small></span>
+        <span class="flecha" aria-hidden="true"></span>
+      </button>
+      @if (menu() === 'cuenta') {
+        <div class="opciones">
+          <div>{{ cuenta.nombreCompleto }}<small>{{ cuenta.rol }}</small></div>
+          <a routerLink="/cuenta" (click)="cerrar()"><sp-icono nombre="cuenta" />Mi cuenta</a>
+          <button (click)="cerrar(); sesion.salir()"><sp-icono nombre="salir" />Cerrar sesión</button>
+        </div>
+      }
+    </div>
+  }
+</header>
