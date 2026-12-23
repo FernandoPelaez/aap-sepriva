@@ -1,0 +1,16 @@
+<div class="tabla"><table>
+  <thead><tr><th>Fecha</th><th>Clasificación</th><th>Servicio</th><th>Empleado</th><th>Supervisor</th><th>Asistencia</th>
+    @if (editable()) { <th>Acción</th> }
+  </tr></thead>
+  <tbody>
+    @for (a of datos().items; track a.id) {
+      <tr><td>{{ fecha(a.fecha) }}</td><td>{{ a.jornada === 'diurna' ? 'Diurna' : 'Nocturna' }}</td>
+        <td>{{ a.claveServicio }}<small>{{ a.servicio }}</small></td>
+        <td>{{ a.empleado }}<small>{{ a.numeroEmpleado }}</small></td><td>{{ a.supervisor }}</td>
+        <td><span class="estado verde">Registrada</span></td>
+        @if (editable()) { <td><button class="plano" (click)="corregir.emit(a)">Corregir</button></td> }
+      </tr>
+    } @empty { <tr><td class="vacio" [attr.colspan]="editable() ? 7 : 6">Sin asistencias para esta consulta.</td></tr> }
+  </tbody>
+</table></div>
+<sp-paginador [datos]="datos()" (cambio)="pagina.emit($event)" />

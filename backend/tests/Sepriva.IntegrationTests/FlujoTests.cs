@@ -1,0 +1,111 @@
+using System.Net;
+using System.Net.Http.Json;
+using static Sepriva.IntegrationTests.Entorno;
+
+namespace Sepriva.IntegrationTests;
+
+public sealed class FlujoTests
+{
+    [Fact]
+    public async Task CicloCompletoConPostgreSql()
+    {
+        await using var app = new Entorno();
+        using var client = await app.Preparar();
+        var hoy = DateOnly.Parse((await Get(client, "sesion")).GetProperty("hoy").GetString()!);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/openapi/v1.json")).StatusCode);
+        await Personal(client, hoy);
+        await Seguridad(app, client);
+        var eventos = await Get(client, "auditoria");
+        Assert.True(eventos.GetProperty("total").GetInt32() >= 15);
+        Assert.DoesNotContain("password", eventos.ToString(), StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await client.GetAsync("/api/respaldos")).StatusCode);
+        var logout = await client.PostAsync("/api/sesion/salir", null);
+        logout.EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/sesion")).StatusCode);
+        using var anterior = app.CreateClient();
+        anterior.DefaultRequestHeaders.Add("Cookie", app.CookieAnterior);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anterior.GetAsync("/api/sesion")).StatusCode);
+    }
+
+    private static async Task Personal(HttpClient client, DateOnly hoy)
+    {
+        var alta = new { numeroEmpleado = "0001", datos = new { nombreCompleto = "Persona de prueba" },
+            fechaIngreso = hoy.AddDays(-30) };
+        var id = await Crear(client, "empleados", alta);
+        Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync("/api/empleados", alta)).StatusCode);
+        var invalida = new { numeroEmpleado = "0002", datos = alta.datos, fechaIngreso = hoy.AddDays(1) };
+        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+            (await client.PostAsJsonAsync("/api/empleados", invalida)).StatusCode);
+        var otro = await Crear(client, "empleados", new { numeroEmpleado = "0002",
+            datos = new { nombreCompleto = "Otra persona de prueba" }, alta.fechaIngreso });
+        var edit = await client.PutAsJsonAsync($"/api/empleados/{id}", new { nombreCompleto = "Prueba actualizada" });
+        edit.EnsureSuccessStatusCode();
+        var expediente = await Get(client, $"empleados/{id}");
+        Assert.Equal("0001", expediente.GetProperty("numeroEmpleado").GetString());
+        Assert.Equal("Prueba actualizada", expediente.GetProperty("datos").GetProperty("nombreCompleto").GetString());
+        await Crear(client, $"empleados/{id}/baja", new { fecha = hoy.AddDays(-10), motivo = "Prueba" });
+        Assert.False((await Get(client, $"empleados/{id}")).GetProperty("activo").GetBoolean());
+        Assert.Equal(20, (await Get(client, $"empleados/{id}")).GetProperty("antiguedadDias").GetInt32());
+        await Crear(client, $"empleados/{id}/reingreso", new { fecha = hoy.AddDays(-4) });
+        expediente = await Get(client, $"empleados/{id}");
+        Assert.Equal(4, expediente.GetProperty("antiguedadDias").GetInt32());
+        Assert.Equal(2, expediente.GetProperty("historial").GetArrayLength());
+        Assert.Equal(id, expediente.GetProperty("id").GetInt64());
+        await Asistencias(client, hoy, id, otro);
+        var dashboard = await Get(client, "reportes/inicio");
+        Assert.Equal(2, dashboard.GetProperty("total").GetInt32());
+        Assert.Equal(2, dashboard.GetProperty("asistencias").GetInt32());
+        foreach (var tipo in new[] { "activos", "inactivos", "altas", "bajas", "antiguedad" })
+            await Get(client, $"reportes/laboral?tipo={tipo}&desde={hoy.AddDays(-31):yyyy-MM-dd}&hasta={hoy:yyyy-MM-dd}");
+    }
+
+    private static async Task Asistencias(HttpClient client, DateOnly hoy, long id, long otro)
+    {
+        var supervisorId = await Crear(client, "catalogos/supervisores", new { empleadoId = otro });
+        var servicioId = await Crear(client, "catalogos/servicios", new { clave = "TEST", nombre = "Uno", tipo = "temporal" });
+        var segundo = await Crear(client, "catalogos/servicios", new { clave = "TEST-B", nombre = "Dos", tipo = "permanente" });
+        var dto = new { fecha = hoy, empleadoId = id, servicioId, supervisorId, jornada = "diurna" };
+        foreach (var activo in new[] { false, true })
+        {
+            var r = await client.PutAsJsonAsync($"/api/catalogos/servicios/{servicioId}", new { activo });
+            r.EnsureSuccessStatusCode();
+            if (!activo)
+                Assert.Equal(HttpStatusCode.UnprocessableEntity,
+                    (await client.PostAsJsonAsync("/api/asistencias", dto)).StatusCode);
+        }
+
+        var altas = await Task.WhenAll(client.PostAsJsonAsync("/api/asistencias", dto),
+            client.PostAsJsonAsync("/api/asistencias", dto));
+        var exito = Assert.Single(altas, r => r.IsSuccessStatusCode);
+        Assert.Single(altas, r => r.StatusCode == HttpStatusCode.Conflict);
+        var a = await exito.Content.ReadFromJsonAsync<long>();
+        Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync("/api/asistencias", dto)).StatusCode);
+        await Crear(client, "asistencias", dto with { empleadoId = otro });
+        var cambio = new { datos = dto with { servicioId = segundo }, motivo = "Servicio incorrecto" };
+        (await client.PutAsJsonAsync($"/api/asistencias/{a}", cambio)).EnsureSuccessStatusCode();
+        var lista = await Get(client, $"asistencias?desde={hoy:yyyy-MM-dd}&hasta={hoy:yyyy-MM-dd}&empleadoId={id}&servicioId={segundo}");
+        Assert.Equal(1, lista.GetProperty("total").GetInt32());
+        var baja = await client.PostAsJsonAsync($"/api/empleados/{id}/baja", new { fecha = hoy.AddDays(-1) });
+        Assert.Equal(HttpStatusCode.Conflict, baja.StatusCode);
+    }
+
+    private static async Task Seguridad(Entorno app, HttpClient client)
+    {
+        using var consulta = app.CreateClient();
+        Assert.Equal(HttpStatusCode.BadRequest, (await consulta.PostAsJsonAsync("/api/sesion/entrar", new { })).StatusCode);
+        var rolId = await Crear(client, "roles", new { nombre = "Prueba limitada", permisos = new[] { "empleados.listar" } });
+        var clave = Guid.NewGuid().ToString("N");
+        var cuenta = new { nombreUsuario = "prueba.dos", correo = "test@example.invalid" };
+        var usuario = await Crear(client, "usuarios", new { rolId, clave, cuenta, nombreCompleto = "Cuenta limitada" });
+        await Entrar(consulta, cuenta.nombreUsuario, clave);
+        Assert.Equal(HttpStatusCode.OK, (await consulta.GetAsync("/api/empleados?buscar=Prueba")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await consulta.GetAsync("/api/empleados/1")).StatusCode);
+        var quitar = await client.PutAsJsonAsync($"/api/roles/{rolId}",
+            new { nombre = "Prueba limitada", permisos = Array.Empty<string>() });
+        quitar.EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.Forbidden, (await consulta.GetAsync("/api/empleados")).StatusCode);
+        var estado = await client.PutAsJsonAsync($"/api/usuarios/{usuario}/estado", new { activo = false });
+        estado.EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await consulta.GetAsync("/api/sesion")).StatusCode);
+    }
+}

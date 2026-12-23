@@ -1,0 +1,27 @@
+<div class="titulo"><h2>Roles y permisos</h2>
+  @if (!editando) { <button (click)="editar()">Crear rol</button> }
+</div>
+@if (editando) {
+  <form #form="ngForm" (ngSubmit)="guardar()">
+    <label>Nombre del rol<input name="nombre" required maxlength="50" [(ngModel)]="nombre"></label>
+    <div class="opciones">
+      @for (p of catalogo(); track p[0]) {
+        <label><input type="checkbox" [checked]="permisos.has(p[0])" (change)="alternar(p[0])"> {{ p[1] }}</label>
+      }
+    </div>
+    <div class="acciones">
+      <button [disabled]="form.invalid || !catalogo().length">Guardar rol</button>
+      <button class="cancelar" type="button" (click)="editando = false">Cancelar</button>
+    </div>
+  </form>
+} @else {
+  <div class="tabla"><table>
+    <thead><tr><th>Rol</th><th>Permisos asignados</th><th>Acción</th></tr></thead>
+    <tbody>
+      @for (r of roles(); track r.id) {
+        <tr><td>{{ r.nombre }}</td><td>{{ r.permisos.length }}</td>
+          <td><button class="plano" [disabled]="r.nombre === actual" (click)="editar(r)">Editar permisos</button></td></tr>
+      }
+    </tbody>
+  </table></div>
+}

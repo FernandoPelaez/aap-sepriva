@@ -1,0 +1,20 @@
+.tabla { overflow-x: auto; margin: 14px 0 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; text-align: left; }
+th, td {
+  padding: 15px 14px; border-bottom: 1px solid var(--borde); vertical-align: middle;
+  font-variant-numeric: tabular-nums; min-width: 78px;
+}
+th { background: var(--fondo); font-weight: 600; color: var(--muted); font-size: 13px; white-space: nowrap; }
+tbody tr:hover { background: #f9fbfe; }
+td small { display: block; color: var(--muted); margin-top: 3px; }
+td .acciones { margin-top: 0; }
+td button { min-height: 34px; padding: 7px 12px; }
+.paginador { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 14px; margin-top: 18px; }
+.paginador span:first-child { margin-right: auto; }
+.estado { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.estado::before { content: ''; width: 7px; height: 7px; background: currentColor; border-radius: 50%; }
+.verde { color: var(--verde); }
+.rojo { color: var(--rojo); }
+.azul { color: var(--azul); }
+.vacio { color: var(--muted); padding: 34px 14px; text-align: center; }
+.codigo { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }

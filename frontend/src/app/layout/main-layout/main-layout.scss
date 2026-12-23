@@ -1,0 +1,10 @@
+:host { --lateral: 252px; }
+aside { position: fixed; inset: 0 auto 0 0; width: var(--lateral); background: var(--navy); overflow-y: auto; z-index: 5; }
+.contenido { margin-left: var(--lateral); }
+main { max-width: 1510px; margin: auto; padding: var(--margen); }
+.fondo { display: none; }
+@media (max-width: 900px) {
+  aside:not(.visible) { display: none; }
+  .contenido { margin: 0; }
+  .fondo { display: block; position: fixed; inset: 0; background: #0b2d524d; z-index: 4; border-radius: 0; }
+}

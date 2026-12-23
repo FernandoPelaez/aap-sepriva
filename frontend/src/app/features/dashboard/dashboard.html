@@ -1,0 +1,38 @@
+<div class="titulo">
+  <h1>Inicio</h1>
+  @if (permite('asistencias.registrar')) {
+    <a class="boton" routerLink="/asistencias"><sp-icono nombre="mas" /> Registrar asistencia</a>
+  }
+</div>
+@if (datos(); as d) {
+  <dl>
+    <div><dt>Total de empleados</dt><dd>{{ d.total }}</dd></div>
+    <div><dt>Empleados activos</dt><dd class="verde">{{ d.activos }}</dd></div>
+    <div><dt>Empleados inactivos</dt><dd class="rojo">{{ d.inactivos }}</dd></div>
+    <div><dt>Asistencias de hoy</dt><dd class="azul">{{ d.asistencias }}</dd></div>
+  </dl>
+  @for (lista of [{titulo: 'Altas recientes', items: d.altas}, {titulo: 'Bajas recientes', items: d.bajas}]; track lista.titulo) {
+    <section>
+      <h2>{{ lista.titulo }}</h2>
+      <div class="tabla">
+        <table>
+          <thead><tr><th>Núm.</th><th>Empleado</th><th>Movimiento</th><th>Fecha</th></tr></thead>
+          <tbody>
+            @for (m of lista.items; track $index) {
+              <tr>
+                <td class="codigo">{{ m.numeroEmpleado }}</td>
+                <td>
+                  @if (permite('expedientes.consultar')) {
+                    <a [routerLink]="['/expedientes', m.id]">{{ m.nombreCompleto }}</a>
+                  } @else { {{ m.nombreCompleto }} }
+                </td>
+                <td><span class="estado" [class]="m.tipo === 'Baja' ? 'rojo' : 'verde'">{{ m.tipo }}</span></td>
+                <td>{{ fecha(m.fecha) }}</td>
+              </tr>
+            } @empty { <tr><td colspan="4" class="vacio">Sin movimientos registrados.</td></tr> }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+}

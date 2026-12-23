@@ -1,0 +1,32 @@
+<div class="titulo">
+  <h1>Empleados</h1>
+  @if (permite('empleados.alta')) {
+    <a class="boton" routerLink="/empleados/nuevo"><sp-icono nombre="mas"/> Registrar empleado</a>
+  }
+</div>
+<form class="filtros" (ngSubmit)="cargar()">
+  <label class="largo">Buscar empleado
+    <input type="search" name="buscar" placeholder="Nombre o número de empleado" maxlength="200" [(ngModel)]="buscar">
+  </label>
+  <label>Estado laboral
+    <select name="estado" [(ngModel)]="activo" (change)="cargar()">
+      <option value="">Todos</option><option value="true">Activos</option><option value="false">Inactivos</option>
+    </select>
+  </label>
+  <button><sp-icono nombre="buscar" /> Buscar</button>
+</form>
+@if (datos(); as d) {
+  <div class="tabla"><table>
+    <thead><tr><th>Núm.</th><th>Nombre completo</th><th>Último ingreso</th><th>Estado</th><th>Expediente</th></tr></thead>
+    <tbody>
+      @for (e of d.items; track e.id) {
+        <tr>
+          <td class="codigo">{{ e.numeroEmpleado }}</td><td>{{ e.nombreCompleto }}</td><td>{{ fecha(e.fechaIngresoActual) }}</td>
+          <td><span class="estado" [class]="e.activo ? 'verde' : 'rojo'">{{ e.activo ? 'Activo' : 'Inactivo' }}</span></td>
+          <td>@if (permite('expedientes.consultar')) { <a [routerLink]="['/expedientes', e.id]">Consultar</a> } @else { — }</td>
+        </tr>
+      } @empty { <tr><td class="vacio" colspan="5">No hay empleados que coincidan con la búsqueda.</td></tr> }
+    </tbody>
+  </table></div>
+  <sp-paginador [datos]="d" (cambio)="cargar($event)" />
+}

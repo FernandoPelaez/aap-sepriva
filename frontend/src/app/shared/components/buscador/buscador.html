@@ -1,0 +1,11 @@
+<label>{{ etiqueta() }}
+  <input type="search" #campo [value]="texto()" (input)="buscar(campo.value)" (keydown.escape)="limpiar()"
+    [disabled]="bloqueado()" placeholder="Escribe al menos dos caracteres" autocomplete="off" maxlength="200">
+</label>
+@if (opciones(); as personas) {
+  <div class="opciones">
+    @for (p of personas; track p.id) {
+      <button class="plano" type="button" (click)="seleccionar(p)">{{ p.numeroEmpleado }} · {{ p.nombreCompleto }}</button>
+    } @empty { <p>No se encontraron empleados.</p> }
+  </div>
+}

@@ -1,0 +1,15 @@
+<h2>Supervisores</h2>
+<div class="filtros">
+  <sp-buscador etiqueta="Vincular empleado existente" [dia]="dia" [bloqueado]="ocupado()" (elegir)="vincular($event)" />
+</div>
+<div class="tabla"><table>
+  <thead><tr><th>Empleado</th><th>Estado</th><th>Acción</th></tr></thead>
+  <tbody>
+    @for (s of items(); track s.id) {
+      <tr><td>{{ s.nombreCompleto }}</td>
+        <td><span class="estado" [class]="s.activo ? 'verde' : 'rojo'">{{ s.activo ? 'Activo' : 'Inactivo' }}</span></td>
+        <td><button [class]="s.activo ? 'cancelar' : 'positivo'" [disabled]="ocupado()" (click)="cambiar(s)">
+          {{ s.activo ? 'Desactivar' : 'Activar' }}</button></td></tr>
+    } @empty { <tr><td class="vacio" colspan="3">Sin supervisores vinculados.</td></tr> }
+  </tbody>
+</table></div>

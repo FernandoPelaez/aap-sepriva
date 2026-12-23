@@ -1,0 +1,6 @@
+@if (visible()) { <button class="fondo" aria-label="Cerrar menú" (click)="visible.set(false)"></button> }
+<aside [class.visible]="visible()"><sp-sidebar (cerrar)="visible.set(false)" /></aside>
+<div class="contenido">
+  <sp-header (abrir)="visible.set(true)" />
+  <main><router-outlet /></main>
+</div>

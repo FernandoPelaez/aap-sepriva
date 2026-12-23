@@ -1,0 +1,127 @@
+<h1>Asistencias</h1>
+
+<!-- Filtros de consulta y registro -->
+<div class="filtros seleccion">
+  <label>
+    Fecha
+    <input
+      type="date"
+      [(ngModel)]="dia"
+      [max]="hoy"
+      (change)="cargar()"
+      required
+    >
+  </label>
+
+  <label>
+    Supervisor
+    <select [(ngModel)]="supervisorId" (change)="cargar()">
+      <option [ngValue]="null">Todos</option>
+
+      @for (s of supervisores(); track s.id) {
+        <option [ngValue]="s.id">
+          {{ s.nombreCompleto }}{{ s.activo ? '' : ' (inactivo)' }}
+        </option>
+      }
+    </select>
+  </label>
+
+  <label>
+    Clasificación
+    <select [(ngModel)]="jornada" (change)="cargar()">
+      <option value="">Ambas</option>
+      <option value="diurna">Diurna</option>
+      <option value="nocturna">Nocturna</option>
+    </select>
+  </label>
+
+  <label>
+    Servicio
+    <select [(ngModel)]="servicioId" (change)="cargar()">
+      <option [ngValue]="null">Todos</option>
+
+      @for (s of servicios(); track s.id) {
+        <option [ngValue]="s.id">
+          {{ s.clave }} · {{ s.nombre }}{{ s.activo ? '' : ' (inactivo)' }}
+        </option>
+      }
+    </select>
+  </label>
+
+  @if (permite('asistencias.consultar')) {
+    <button (click)="cargar()">Consultar</button>
+  }
+</div>
+
+<!-- Registro y corrección de asistencias -->
+@if (permite('asistencias.registrar') || original) {
+  <section class="franja">
+    @if (original) {
+      <h2>Corregir asistencia</h2>
+      <p>
+        Registro original de {{ original.empleado }} en
+        {{ original.claveServicio }}. Ajusta los campos superiores
+        o selecciona otro empleado.
+      </p>
+    } @else {
+      <h2>Registrar asistencia</h2>
+      <p>
+        {{ disponible
+          ? 'Al seleccionar un empleado se registrará su asistencia.'
+          : 'Elige una fecha, un supervisor activo, la clasificación y un servicio activo.'
+        }}
+      </p>
+    }
+
+    <!-- Selección del empleado -->
+    @if (disponible) {
+      <div class="filtros">
+        <sp-buscador
+          [dia]="dia"
+          [bloqueado]="ocupado()"
+          (elegir)="seleccionar($event)"
+        />
+      </div>
+    }
+
+    <!-- Formulario de corrección -->
+    @if (original && persona) {
+      <p>Empleado seleccionado · {{ persona.nombreCompleto }}</p>
+
+      <div class="filtros">
+        <label class="largo">
+          Motivo de corrección
+          <select [(ngModel)]="motivo">
+            <option value="">Selecciona un motivo</option>
+            <option>Empleado incorrecto</option>
+            <option>Servicio incorrecto</option>
+            <option>Registro incorrecto</option>
+          </select>
+        </label>
+
+        <button
+          [disabled]="!motivo || !disponible || ocupado()"
+          (click)="registrar(persona)"
+        >
+          Guardar corrección
+        </button>
+
+        <button class="cancelar" (click)="cancelar()">
+          Cancelar
+        </button>
+      </div>
+    }
+  </section>
+}
+
+<!-- Listado de asistencias registradas -->
+@if (pagina(); as p) {
+  <h2>Asistencias registradas</h2>
+
+  <sp-lista-asistencia
+    [datos]="p"
+    [editable]="permite('asistencias.corregir') && !original"
+    (corregir)="corregir($event)"
+    (pagina)="cargar($event)"
+  />
+}

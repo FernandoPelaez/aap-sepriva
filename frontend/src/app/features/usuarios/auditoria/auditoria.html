@@ -1,0 +1,15 @@
+<h2>Auditoría de operaciones</h2>
+@if (datos(); as d) {
+  <div class="tabla"><table>
+    <thead><tr><th>Fecha y hora</th><th>ID usuario</th><th>Operación</th><th>Registro</th><th>Detalle</th></tr></thead>
+    <tbody>
+      @for (e of d.items; track e.id) {
+        <tr><td>{{ fecha(e.fecha) }}</td><td>{{ e.usuarioId ?? '—' }}</td><td>{{ e.accion }}</td>
+          <td>{{ e.entidad }} {{ e.entidadId }}</td>
+          <td>@if (e.detalle) { <details><summary>Consultar</summary>{{ e.detalle }}</details> } @else { — }</td>
+        </tr>
+      }
+    </tbody>
+  </table></div>
+  <sp-paginador [datos]="d" (cambio)="cargar($event)" />
+}

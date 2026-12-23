@@ -1,0 +1,33 @@
+{
+  "name": "sepriva-gestion",
+  "private": true,
+  "version": "1.0.0",
+  "engines": { "node": "^24.15.0" },
+  "scripts": {
+    "start": "ng serve --host 127.0.0.1",
+    "build": "ng build --configuration production",
+    "check": "ngc -p tsconfig.app.json --noEmit",
+    "test": "ng test --watch=false",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@angular/common": "22.3.4",
+    "@angular/compiler": "22.3.4",
+    "@angular/core": "22.3.4",
+    "@angular/forms": "22.3.4",
+    "@angular/platform-browser": "22.3.4",
+    "@angular/router": "22.3.4",
+    "rxjs": "~7.8.2",
+    "tslib": "^2.8.1"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.2",
+    "@angular/cli": "22.3.2",
+    "@angular/compiler-cli": "22.3.4",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^24.0.0",
+    "jsdom": "31.3.0",
+    "typescript": "~6.0.0",
+    "vitest": "5.1.2"
+  }
+}

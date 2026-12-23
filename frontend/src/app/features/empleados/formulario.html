@@ -1,0 +1,24 @@
+<a class="volver" routerLink="/empleados">‹ Empleados</a>
+<h1>{{ id ? 'Editar expediente' : 'Registrar empleado' }}</h1>
+@if (listo()) {
+  <form class="grid" #form="ngForm" (ngSubmit)="guardar()" autocomplete="off">
+    <h2>Identificación</h2>
+    <label>Número de empleado<input name="numero" required maxlength="20" [disabled]="!!id" [(ngModel)]="numeroEmpleado"></label>
+    @if (!id) {
+      <label>Fecha de ingreso<input type="date" name="ingreso" [max]="hoy" required [(ngModel)]="fechaIngreso"></label>
+    }
+    <label class="ancho">Nombre completo<input name="nombre" required maxlength="200" [(ngModel)]="datos.nombreCompleto"></label>
+    <label>CURP<input name="curp" maxlength="32" [(ngModel)]="datos.curp"></label>
+    <label>RFC<input name="rfc" maxlength="24" [(ngModel)]="datos.rfc"></label>
+    <label>Número de Seguro Social<input name="nss" inputmode="numeric" maxlength="24" [(ngModel)]="datos.nss"></label>
+    <label>Fecha de nacimiento<input type="date" name="nacimiento" [max]="hoy" [(ngModel)]="datos.fechaNacimiento"></label>
+    <h2>Contacto</h2>
+    <label class="ancho">Domicilio<input name="domicilio" maxlength="500" [(ngModel)]="datos.domicilio"></label>
+    <label>Teléfono del trabajador<input type="tel" name="telefono" maxlength="20" [(ngModel)]="datos.telefono"></label>
+    <label>Teléfono de emergencia<input type="tel" name="contacto" maxlength="20" [(ngModel)]="datos.contactoEmergencia"></label>
+    <div class="acciones">
+      <button [disabled]="form.invalid || ocupado()">Guardar</button>
+      <a class="boton cancelar" [routerLink]="id ? '/expedientes/' + id : '/empleados'">Cancelar</a>
+    </div>
+  </form>
+}

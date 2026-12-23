@@ -1,0 +1,119 @@
+-- Pruebas de integración: ejecutar en una base de pruebas ya instalada.
+-- Todos los datos son ficticios y se descartan al terminar.
+\set ON_ERROR_STOP on
+BEGIN;
+DO $$
+DECLARE
+    empleado bigint;
+    supervisor_empleado bigint;
+    supervisor bigint;
+    rol bigint;
+    usuario bigint;
+    servicio bigint;
+    primer_periodo bigint;
+    segundo_periodo bigint;
+    registro bigint;
+    registro_invalido bigint;
+BEGIN
+    INSERT INTO sepriva.empleados (numero_empleado, nombre_completo)
+    VALUES ('TEST-001', 'Empleado ficticio') RETURNING id INTO empleado;
+
+    INSERT INTO sepriva.empleados (numero_empleado, nombre_completo)
+    VALUES ('TEST-002', 'Supervisor ficticio') RETURNING id INTO supervisor_empleado;
+
+    INSERT INTO sepriva.supervisores (empleado_id)
+    VALUES (supervisor_empleado) RETURNING id INTO supervisor;
+
+    INSERT INTO sepriva.roles (nombre) VALUES ('rol-test') RETURNING id INTO rol;
+
+    INSERT INTO sepriva.usuarios (rol_id, nombre_completo, nombre_usuario, correo, password_hash)
+    VALUES (rol, 'Usuario de pruebas', 'usuario-test', 'test@example.invalid', 'hash-solo-prueba')
+    RETURNING id INTO usuario;
+
+    INSERT INTO sepriva.servicios (clave, nombre, tipo)
+    VALUES ('R-TEST', 'Servicio ficticio', 'temporal') RETURNING id INTO servicio;
+
+    INSERT INTO sepriva.periodos_laborales (empleado_id, fecha_ingreso, tipo_ingreso, fecha_baja)
+    VALUES (empleado, DATE '2024-01-01', 'ingreso', DATE '2024-01-31')
+    RETURNING id INTO primer_periodo;
+
+    INSERT INTO sepriva.periodos_laborales (empleado_id, fecha_ingreso, tipo_ingreso)
+    VALUES (empleado, DATE '2024-02-15', 'reingreso')
+    RETURNING id INTO segundo_periodo;
+
+    -- Una importación puede conocer el reingreso pero no el ingreso original.
+    INSERT INTO sepriva.periodos_laborales (empleado_id, fecha_ingreso, tipo_ingreso)
+    VALUES (supervisor_empleado, DATE '2024-02-15', 'reingreso');
+
+    IF NOT EXISTS (
+        SELECT 1 FROM sepriva.v_estado_laboral
+        WHERE empleado_id = supervisor_empleado
+          AND fecha_ingreso_original IS NULL
+          AND fecha_reingreso = DATE '2024-02-15'
+    ) THEN
+        RAISE EXCEPTION 'Falló el reingreso histórico sin fecha original';
+    END IF;
+
+    -- Reingreso: mismo empleado, nuevo periodo y antigüedad reiniciada.
+    IF NOT EXISTS (
+        SELECT 1 FROM sepriva.v_estado_laboral
+        WHERE empleado_id = empleado AND activo
+          AND fecha_ingreso_original = DATE '2024-01-01'
+          AND fecha_reingreso = DATE '2024-02-15'
+          AND periodo_laboral_id = segundo_periodo
+    ) THEN
+        RAISE EXCEPTION 'Falló el estado laboral de reingreso';
+    END IF;
+
+    BEGIN
+        INSERT INTO sepriva.periodos_laborales (empleado_id, fecha_ingreso, tipo_ingreso)
+        VALUES (empleado, DATE '2024-02-16', 'reingreso');
+        RAISE EXCEPTION 'No se rechazaron periodos que se solapan';
+    EXCEPTION WHEN exclusion_violation OR unique_violation THEN NULL;
+    END;
+
+    INSERT INTO sepriva.registros_asistencia (fecha, supervisor_id, jornada, usuario_id)
+    VALUES (DATE '2024-02-20', supervisor, 'diurna', usuario)
+    RETURNING id INTO registro;
+
+    INSERT INTO sepriva.asistencias (registro_asistencia_id, periodo_laboral_id, servicio_id)
+    VALUES (registro, segundo_periodo, servicio);
+
+    BEGIN
+        INSERT INTO sepriva.asistencias (registro_asistencia_id, periodo_laboral_id, servicio_id)
+        VALUES (registro, segundo_periodo, servicio);
+        RAISE EXCEPTION 'No se rechazó asistencia duplicada';
+    EXCEPTION WHEN unique_violation THEN NULL;
+    END;
+
+    INSERT INTO sepriva.registros_asistencia (fecha, supervisor_id, jornada, usuario_id)
+    VALUES (DATE '2024-02-01', supervisor, 'nocturna', usuario)
+    RETURNING id INTO registro_invalido;
+
+    BEGIN
+        INSERT INTO sepriva.asistencias (registro_asistencia_id, periodo_laboral_id, servicio_id)
+        VALUES (registro_invalido, segundo_periodo, servicio);
+        RAISE EXCEPTION 'No se rechazó asistencia fuera del periodo';
+    EXCEPTION WHEN check_violation THEN NULL;
+    END;
+
+    BEGIN
+        UPDATE sepriva.periodos_laborales SET fecha_baja = DATE '2024-02-19'
+        WHERE id = segundo_periodo;
+        RAISE EXCEPTION 'No se protegió la asistencia histórica';
+    EXCEPTION WHEN check_violation THEN NULL;
+    END;
+
+    INSERT INTO sepriva.auditoria (usuario_id, accion, entidad, entidad_id)
+    VALUES (usuario, 'prueba', 'empleados', empleado::text);
+
+    BEGIN
+        DELETE FROM sepriva.auditoria WHERE usuario_id = usuario;
+        RAISE EXCEPTION 'No se protegió la auditoría';
+    EXCEPTION WHEN check_violation THEN NULL;
+    END;
+
+    RAISE NOTICE 'Pruebas de integridad completadas';
+END;
+$$;
+ROLLBACK;

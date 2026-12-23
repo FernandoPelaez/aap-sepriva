@@ -1,0 +1,50 @@
+<h1>Reportes</h1>
+<div class="filtros" (change)="limpiar()">
+  <label>Reporte
+    <select [(ngModel)]="tipo">
+      <option value="asistencias">Asistencias</option><option value="activos">Empleados activos</option>
+      <option value="inactivos">Empleados inactivos</option><option value="altas">Altas y reingresos</option>
+      <option value="bajas">Bajas</option><option value="antiguedad">Antigüedad laboral</option>
+    </select>
+  </label>
+  @if (tipo === 'asistencias') {
+    <label>Periodo<select [(ngModel)]="periodo">
+      <option value="diaria">Diario</option><option value="semanal">Semanal</option>
+      <option value="mensual">Mensual</option><option value="intervalo">Intervalo</option>
+    </select></label>
+    @if (!fechas) { <label>Fecha de referencia<input type="date" [(ngModel)]="dia"></label> }
+    <label>Servicio<select [(ngModel)]="servicioId"><option [ngValue]="null">Todos</option>
+      @for (s of servicios(); track s.id) { <option [ngValue]="s.id">{{ s.clave }} · {{ s.nombre }}</option> }
+    </select></label>
+  }
+  @if (fechas) {
+    <label>Desde<input type="date" [(ngModel)]="desde"></label>
+    <label>Hasta<input type="date" [(ngModel)]="hasta"></label>
+  }
+  @if (tipo === 'asistencias') {
+    @if (persona) {
+      <button class="secundario" (click)="persona = null; limpiar()">{{ persona.nombreCompleto }} ×</button>
+    } @else {
+      <sp-buscador etiqueta="Empleado (opcional)" (elegir)="persona = $event; limpiar()" />
+    }
+  }
+  <button (click)="consultar()">Consultar</button>
+</div>
+@if (asistencias(); as a) { <sp-lista-asistencia [datos]="a" (pagina)="consultar($event)" /> }
+@if (laboral(); as d) {
+  <div class="tabla"><table>
+    <thead><tr><th>Núm.</th><th>Empleado</th><th>Estado o movimiento</th><th>Ingreso</th><th>Baja</th>
+      @if (tipo === 'antiguedad') { <th>Antigüedad</th> }
+    </tr></thead>
+    <tbody>
+      @for (e of d.items; track $index) {
+        <tr><td>{{ e.numeroEmpleado }}</td><td>{{ e.nombreCompleto }}</td>
+          <td><span class="estado" [class]="['Inactivo','Baja'].includes(e.estado) ? 'rojo' : 'verde'">{{ e.estado }}</span></td>
+          <td>{{ fecha(e.fecha) }}</td><td>{{ fecha(e.baja) }}</td>
+          @if (tipo === 'antiguedad') { <td>{{ e.antiguedadDias === null ? '—' : e.antiguedadDias + ' días' }}</td> }
+        </tr>
+      } @empty { <tr><td class="vacio" colspan="6">Sin registros.</td></tr> }
+    </tbody>
+  </table></div>
+  <sp-paginador [datos]="d" (cambio)="consultar($event)" />
+}

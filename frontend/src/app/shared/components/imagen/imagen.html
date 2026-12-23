@@ -1,0 +1,7 @@
+@if (existe() || version()) {
+  <img [src]="'/api/imagenes/' + ruta() + '?v=' + version()" [alt]="titulo()">
+} @else { <span>Sin {{ titulo().toLowerCase() }}</span> }
+@if (editable()) {
+  <input type="file" hidden #archivo accept="image/jpeg,image/png" (change)="seleccionar(archivo)">
+  <button type="button" class="plano" [disabled]="ocupado()" (click)="archivo.click()">Cambiar {{ titulo().toLowerCase() }}</button>
+}

@@ -1,0 +1,3 @@
+.seleccion label:nth-child(1), .seleccion label:nth-child(3) { flex-basis: 155px; }
+.seleccion label:nth-child(2), .seleccion label:nth-child(4) { flex: 1 1 238px; }
+@media (max-width: 650px) { .seleccion label:nth-child(n) { flex: 1 1 100%; } }

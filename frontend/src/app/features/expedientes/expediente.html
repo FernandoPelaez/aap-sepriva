@@ -1,0 +1,55 @@
+<a class="volver" routerLink="/empleados">‹ Empleados</a>
+@if (detalle(); as e) {
+  <div class="titulo">
+    <div><h1>{{ e.datos.nombreCompleto }}</h1><p>Núm. {{ e.numeroEmpleado }} · ID {{ e.id }} ·
+      <span class="estado" [class]="e.activo ? 'verde' : 'rojo'">{{ e.activo ? 'Activo' : 'Inactivo' }}</span></p></div>
+    <div class="acciones">
+      @if (permite('expedientes.editar')) {
+        <a class="boton" [routerLink]="['/empleados/editar', e.id]">Editar expediente</a>
+      }
+      @if (e.activo && permite('empleados.baja')) {
+        <button class="peligro" (click)="accion = 'baja'">Dar de baja</button>
+      } @else if (!e.activo && permite('empleados.reingreso')) {
+        <button (click)="accion = 'reingreso'">Registrar reingreso</button>
+      }
+    </div>
+  </div>
+  @if (accion) {
+    <form class="franja" #form="ngForm" (ngSubmit)="guardar()">
+      <h2>{{ accion === 'baja' ? 'Confirmar baja' : 'Confirmar reingreso' }}</h2>
+      <div class="filtros">
+        <label>Fecha de {{ accion }}<input name="fecha" type="date" [(ngModel)]="dia" required [max]="hoy"></label>
+        @if (accion === 'baja') {
+          <label class="largo">Motivo de baja<input name="motivo" maxlength="500" [(ngModel)]="motivo"></label>
+        }
+        <button [class.peligro]="accion === 'baja'" [disabled]="form.invalid || ocupado()">Confirmar {{ accion }}</button>
+        <button class="cancelar" type="button" (click)="accion = ''">Cancelar</button>
+      </div>
+    </form>
+  }
+  <div class="ficha">
+    <sp-imagen [ruta]="'foto/' + e.id" titulo="Fotografía" [existe]="e.tieneFoto" [editable]="permite('expedientes.editar')" />
+    <dl>
+      <div><dt>CURP</dt><dd>{{ e.datos.curp || '—' }}</dd></div>
+      <div><dt>RFC</dt><dd>{{ e.datos.rfc || '—' }}</dd></div>
+      <div><dt>NSS</dt><dd>{{ e.datos.nss || '—' }}</dd></div>
+      <div><dt>Nacimiento</dt><dd>{{ fecha(e.datos.fechaNacimiento) }}</dd></div>
+      <div><dt>Teléfono</dt><dd>{{ e.datos.telefono || '—' }}</dd></div>
+      <div><dt>Contacto de emergencia</dt><dd>{{ e.datos.contactoEmergencia || '—' }}</dd></div>
+      <div class="ancho"><dt>Domicilio</dt><dd>{{ e.datos.domicilio || '—' }}</dd></div>
+      <div><dt>Ingreso original</dt><dd>{{ fecha(e.fechaIngresoOriginal) }}</dd></div>
+      <div><dt>Último reingreso</dt><dd>{{ fecha(e.fechaReingreso) }}</dd></div>
+      <div><dt>Antigüedad administrativa</dt><dd>{{ e.antiguedadDias === null ? '—' : e.antiguedadDias + ' días' }}</dd></div>
+    </dl>
+  </div>
+  <h2>Historial laboral</h2>
+  <div class="tabla"><table>
+    <thead><tr><th>Movimiento</th><th>Ingreso</th><th>Baja</th><th>Motivo de baja</th></tr></thead>
+    <tbody>
+      @for (m of e.historial; track m.id) {
+        <tr><td>{{ m.tipoIngreso === 'ingreso' ? 'Alta' : 'Reingreso' }}</td><td>{{ fecha(m.fechaIngreso) }}</td>
+          <td>{{ fecha(m.fechaBaja) }}</td><td>{{ m.motivoBaja || '—' }}</td></tr>
+      }
+    </tbody>
+  </table></div>
+}

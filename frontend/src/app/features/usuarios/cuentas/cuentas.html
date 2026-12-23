@@ -1,0 +1,38 @@
+<div class="titulo"><h2>Usuarios</h2>
+  @if (!crear) { <button (click)="crear = true">Nuevo usuario</button> }
+</div>
+@if (crear) {
+  <form class="grid" #form="ngForm" (ngSubmit)="registrar()">
+    <label>Nombre completo<input required name="nombre" maxlength="200" [(ngModel)]="nombreCompleto"></label>
+    <label>Nombre de usuario<input required name="usuario" minlength="3" maxlength="50" [(ngModel)]="nombreUsuario"></label>
+    <label>Correo electrónico<input required type="email" name="correo" email [(ngModel)]="correo"></label>
+    <label>Contraseña (mínimo 12 caracteres)
+      <input type="password" required name="clave" minlength="12" maxlength="128" autocomplete="new-password" [(ngModel)]="clave">
+    </label>
+    <label>Rol<select name="rol" required [(ngModel)]="rolId">
+      <option [ngValue]="null">Seleccionar</option>
+      @for (r of roles(); track r.id) { <option [ngValue]="r.id">{{ r.nombre }}</option> }
+    </select></label>
+    <div class="acciones">
+      <button [disabled]="form.invalid || ocupado()">Guardar usuario</button>
+      <button class="cancelar" type="button" (click)="limpiar()">Cancelar</button>
+    </div>
+  </form>
+  <hr>
+}
+<div class="tabla"><table>
+  <thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acción</th></tr></thead>
+  <tbody>
+    @for (u of usuarios(); track u) {
+      <tr>
+        <td>{{ u.nombreCompleto }}<small>{{ u.nombreUsuario }}</small></td><td>{{ u.correo }}</td>
+        <td><select aria-label="Cambiar rol" [ngModel]="u.rolId" (ngModelChange)="cambiar(u, $event)" [disabled]="u.id === actual">
+          @for (r of roles(); track r.id) { <option [ngValue]="r.id">{{ r.nombre }}</option> }
+        </select></td>
+        <td><span class="estado" [class]="u.activo ? 'verde' : 'rojo'">{{ u.activo ? 'Activo' : 'Inactivo' }}</span></td>
+        <td><button [disabled]="u.id === actual" [class]="u.activo ? 'cancelar' : 'positivo'" (click)="cambiar(u)">
+          {{ u.activo ? 'Desactivar' : 'Activar' }}</button></td>
+      </tr>
+    }
+  </tbody>
+</table></div>

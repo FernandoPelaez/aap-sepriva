@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Sepriva.Api/Sepriva.Api.csproj" />
+    <Project Path="src/Sepriva.Application/Sepriva.Application.csproj" />
+    <Project Path="src/Sepriva.Domain/Sepriva.Domain.csproj" />
+    <Project Path="src/Sepriva.Infrastructure/Sepriva.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Sepriva.IntegrationTests/Sepriva.IntegrationTests.csproj" />
+    <Project Path="tests/Sepriva.UnitTests/Sepriva.UnitTests.csproj" />
+  </Folder>
+</Solution>

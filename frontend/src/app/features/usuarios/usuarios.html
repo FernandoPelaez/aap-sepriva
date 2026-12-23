@@ -1,0 +1,11 @@
+<h1>Usuarios y seguridad</h1>
+<nav class="pestanas" aria-label="Usuarios y seguridad">
+  @for (s of secciones; track s.titulo) {
+    <button [class.actual]="actual === s.titulo" (click)="actual = s.titulo">{{ s.titulo }}</button>
+  }
+</nav>
+@switch (actual) {
+  @case ('Usuarios') { <sp-cuentas /> }
+  @case ('Roles y permisos') { <sp-roles /> }
+  @case ('Auditoría') { <sp-auditoria /> }
+}

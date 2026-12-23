@@ -1,0 +1,11 @@
+@if (datos(); as e) {
+  <form class="grid" #form="ngForm" (ngSubmit)="guardar(e)">
+    <sp-imagen class="ancho" titulo="Logotipo" ruta="logo" [existe]="e.tieneLogotipo" [editable]="true"/>
+    <label>Nombre de la empresa<input name="nombre" required maxlength="150" [(ngModel)]="e.nombre"></label>
+    <label>RFC<input name="rfc" maxlength="13" [(ngModel)]="e.rfc"></label>
+    <label class="ancho">Domicilio<input name="domicilio" maxlength="500" [(ngModel)]="e.domicilio"></label>
+    <label>Teléfono<input name="telefono" type="tel" maxlength="20" [(ngModel)]="e.telefono"></label>
+    <label>Correo electrónico<input name="correo" type="email" email maxlength="254" [(ngModel)]="e.correo"></label>
+    <div class="acciones"><button [disabled]="form.invalid">Guardar cambios</button></div>
+  </form>
+}

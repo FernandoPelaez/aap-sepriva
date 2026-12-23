@@ -1,0 +1,69 @@
+# Plan técnico y decisiones de implementación
+
+## Secuencia de trabajo
+
+| Fase | Trabajo y criterio de verificación |
+| --- | --- |
+| 1. Análisis | Contrastar documentos, campos permitidos, requisitos y decisiones pendientes. |
+| 2. Base y modelos | Instalar cada alternativa en una base temporal independiente, comparar DDL, ejecutar las pruebas del ZIP y comprobar tipos en C#. |
+| 3. Estructura | Conservar el esquema y separar dominio, aplicación, infraestructura y API. |
+| 4. Backend | Casos de uso transaccionales, seguridad, auditoría, proyecciones y contrato OpenAPI. |
+| 5. Frontend | Angular por funcionalidad, estilos globales y rutas diferidas. |
+| 6. Integración | Angular y ASP.NET Core conectados a una base con permisos de ejecución restringidos. |
+| 7. Pruebas | SQL, xUnit, compilación, validación de plantillas, Vitest, Chromium y revisión de dependencias. |
+| 8. Operación | Guías de instalación, configuración, pruebas, protección de datos y recuperación. |
+| 9. AWS | Diseño propuesto y adaptador de respaldos. La provisión y validación remota quedan pendientes de autorización. |
+
+## Responsabilidades
+
+| Ubicación | Responsabilidad |
+| --- | --- |
+| `backend/src/Sepriva.Domain` | Los 12 modelos, 3 enumeraciones y 2 lecturas suministrados, además de reglas laborales puras. |
+| `backend/src/Sepriva.Application` | Casos de uso, DTO, validaciones, consultas LINQ, operaciones autorizables e interfaces de persistencia, imágenes y respaldos. |
+| `backend/src/Sepriva.Infrastructure` | DbContext, 14 configuraciones de mapeo, transacciones, almacenamiento privado, protección de contraseñas y adaptador de AWS. |
+| `backend/src/Sepriva.Api` | Controladores por módulo, cookies, permisos, protección CSRF, rate limiting, composición y tratamiento de errores. |
+| `backend/tests` | Proyectos separados para reglas unitarias e integración con PostgreSQL real. |
+| `frontend/src/app` | Núcleo HTTP y sesión, estructura de navegación, componentes compartidos y páginas con carga diferida. |
+| `database` | Instalador original, scripts de esquema, permisos técnicos y pruebas SQL. |
+
+La aplicación es un monolito modular. Domain no depende del proveedor de datos. Application depende de Domain. Infrastructure implementa las interfaces de Application. La API compone los servicios. El adaptador `IStore` materializa expresiones traducibles por EF y restringe la eliminación al vínculo rol-permiso. No hay un segundo repositorio que replique todas las funciones de EF.
+
+## PostgreSQL
+
+El archivo consolidado coincide byte a byte con los cuatro scripts del ZIP, su cabecera y los delimitadores de transacción. Ambos métodos de instalación produjeron DDL equivalente. Se conserva únicamente el instalador modular. El esquema contiene 12 tablas, 2 vistas, 5 funciones, 6 triggers y 36 índices contando los asociados a restricciones. Se comprobaron 68 columnas de tablas y 25 de vistas.
+
+La única estrategia de evolución son scripts SQL numerados revisados y ejecutados en orden por la cuenta de instalación. La API no llama a `EnsureCreated` o `Migrate`. No hay tablas para migraciones EF, reportes, sesiones ni respaldos. `database/permisos_runtime.sql` solo otorga privilegios sobre objetos existentes. Mantener el historial de versiones de despliegue fuera del esquema. Una modificación de diseño requiere revisión antes de añadir otra versión.
+
+Los mapeos declaran esquema y nombres explícitos, identidad BIGINT, identificador fijo de empresa, clave compuesta de roles, columnas automáticas y JSONB. Los enums se convierten a los textos minúsculos de los CHECK. Los días civiles se representan con DateOnly. Los instantes se persisten en UTC. Las vistas son de solo lectura. Las restricciones, índices, referencias y triggers siguen siendo responsabilidad del SQL original.
+
+## Reglas y límites
+
+- El alta, la baja, el reingreso, los cambios en catálogos y las asistencias se confirman con su evento en una transacción serializable. Un conflicto concurrente devuelve 409 y requiere volver a consultar antes de repetir la acción.
+- El número de empleado es texto inmutable en la API. Hay una sola identidad por expediente. El cálculo de antigüedad usa la diferencia en días de la vista, desde el último periodo hasta hoy o su fecha de baja. El día de ingreso produce cero días transcurridos. El resultado no es un cálculo jurídico.
+- Se conserva la convención de los adjuntos de no programar altas ni bajas futuras. La vista determina el estado a partir del último periodo abierto. El día de baja todavía admite asistencia histórica. El siguiente periodo debe comenzar después del cierre.
+- El registro se identifica por fecha, supervisor y clasificación. Una asistencia se identifica por registro, periodo y servicio. La pantalla registra al seleccionar y permite varios empleados por servicio. No se administran jornadas individuales. El contador de inicio mide filas de asistencia, no personas distintas.
+- Un cambio auditado conserva la referencia anterior y la nueva. Cuando cambia la fecha se usa otro encabezado y se preserva el original. Las opciones de motivo son categorías fijas para evitar texto sensible en auditoría.
+- Un supervisor referencia a un empleado. El usuario que captura es independiente del supervisor. El esquema no vincula automáticamente una cuenta a un expediente. No puede garantizarse que una cuenta solo capture para sí misma sin una decisión adicional. No se ha creado esa asociación.
+- El contacto de emergencia usa el campo de 20 caracteres existente, tratado como teléfono. No existe una columna separada para el nombre del contacto. Los documentos adjuntos de identidad quedan fuera del alcance.
+- El sistema conserva la zona America/Mazatlan y admite un empleado en servicios distintos para la misma clasificación, tal como permite el original. Otro supervisor puede generar otra cabecera. Estos comportamientos y la fecha de baja inclusiva siguen pendientes de ratificación. Una unicidad transversal distinta requiere autorización y pruebas de concurrencia.
+- La regla de no iniciar un reingreso ordinario sin baja se valida en Application y Domain. El SQL permite datos históricos incompletos de importación. PostgreSQL protege las fechas y el no solapamiento, sin exigir una baja previa a ese primer reingreso histórico. Tampoco bloquea por sí solo servicios desactivados o fechas futuras. No se añadieron triggers sin aprobación. Mantener los accesos de escritura restringidos a la API.
+
+## Versiones y dependencias
+
+| Componente | Selección y motivo |
+| --- | --- |
+| .NET y ASP.NET Core 10 LTS | SDK de verificación 10.0.405 y runtime 10.0.16. La rama 10 ofrece soporte de largo plazo. |
+| Entity Framework Core y Relational 10.0.16, Npgsql EF 10.0.4 | Consultas parametrizadas, transacciones y tipos del esquema PostgreSQL. Mismo nivel mayor del ORM y el proveedor. |
+| PostgreSQL 17.12 | Rama mantenida, probada con `btree_gist` 1.7 para la exclusión de periodos. |
+| Microsoft.AspNetCore.OpenApi | Contrato JSON nativo del API. Cookies, antiforgery, PasswordHasher, límites de peticiones y memoria caché usan la plataforma ASP.NET Core. |
+| AWSSDK.StepFunctions y AWSSDK.S3 | Clientes oficiales para solicitar, verificar y descargar respaldos sin claves incrustadas. |
+| Angular 22.3.4, CLI y builder 22.3.2 | Componentes, formularios, enrutamiento y compilación. Sin biblioteca visual externa. |
+| TypeScript 6.0.3, Node 24.24.0, npm 11.21.3 | Combinación utilizada en la compilación. RxJS gestiona HTTP y tslib aporta las utilidades del compilador. |
+| xUnit, su adaptador, Microsoft.NET.Test.Sdk y Microsoft.AspNetCore.Mvc.Testing | Pruebas de dominio y servidor ASP.NET Core real en memoria enlazado a PostgreSQL. |
+| Vitest, jsdom, Playwright y tipos de Node | Pruebas Angular y automatización del navegador. Solo desarrollo. |
+
+Las versiones exactas están en los archivos de bloqueo. Mantener las actualizaciones de seguridad dentro de ramas compatibles y repetir las pruebas al cambiar paquetes.
+
+## Referencias técnicas
+
+[Soporte de .NET](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core) · [EF Core 10](https://learn.microsoft.com/ef/core/what-is-new/ef-core-10.0/whatsnew) · [Npgsql 10](https://www.npgsql.org/efcore/release-notes/10.0.html) · [Compatibilidad Angular](https://angular.dev/reference/versions) · [Versiones de PostgreSQL](https://www.postgresql.org/support/versioning/)

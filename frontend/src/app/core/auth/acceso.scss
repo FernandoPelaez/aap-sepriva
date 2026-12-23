@@ -1,0 +1,39 @@
+:host {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+header {
+  background: var(--navy);
+  padding: 24px var(--margen);
+}
+
+main {
+  display: grid;
+  place-items: center;
+  padding: 30px 22px 10vh;
+}
+
+form {
+  width: min(390px, 100%);
+  display: grid;
+  gap: 21px;
+}
+
+h1 {
+  font-size: 34px;
+}
+
+p {
+  margin: -12px 0 14px;
+}
+
+button {
+  min-height: 48px;
+  margin-top: 8px;
+}
+
+input {
+  min-height: 46px;
+}

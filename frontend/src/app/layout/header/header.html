@@ -1,0 +1,8 @@
+<button class="plano menu" aria-label="Abrir menú" (click)="abrir.emit()"><sp-icono nombre="menu" /></button>
+<div class="fecha"><sp-icono nombre="fecha" /><span>{{ fecha }}</span></div>
+@if (sesion.perfil(); as cuenta) {
+  <a routerLink="/cuenta">
+    <span class="inicial">{{ cuenta.nombreCompleto.slice(0, 1) }}</span>
+    <span>{{ cuenta.nombreCompleto }}<small>{{ cuenta.rol }}</small></span>
+  </a>
+}

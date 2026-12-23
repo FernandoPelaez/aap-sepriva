@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Sepriva.Domain/Sepriva.Domain.csproj" />
+  </ItemGroup>
+</Project>
