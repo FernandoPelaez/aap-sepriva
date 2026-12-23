@@ -22,14 +22,20 @@ export interface Servicio {
 export interface Supervisor {
   id: number;
   empleadoId: number;
+  numeroEmpleado: string;
   nombreCompleto: string;
   activo: boolean;
+  vigente: boolean;
 }
+
+export type Jornada = 'diurna' | 'nocturna';
+export type EstadoAsistencia = 'asistencia' | 'falta';
 
 export interface Presencia {
   id: number;
   fecha: string;
-  jornada: string;
+  jornada: Jornada;
+  estado: EstadoAsistencia;
   supervisorId: number;
   supervisor: string;
   empleadoId: number;

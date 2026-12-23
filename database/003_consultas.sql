@@ -49,7 +49,8 @@ SELECT
     s.id AS servicio_id,
     s.clave AS clave_servicio,
     s.nombre AS servicio,
-    a.registrado_en
+    a.registrado_en,
+    a.estado
 FROM sepriva.asistencias a
 JOIN sepriva.registros_asistencia r ON r.id = a.registro_asistencia_id
 JOIN sepriva.supervisores sp ON sp.id = r.supervisor_id

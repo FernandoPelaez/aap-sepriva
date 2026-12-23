@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { comprobarAsistencias } from './asistencias';
 import { comprobarEdicion } from './expediente';
 
 test('flujo real de personal, servicios y asistencia', async ({ page }) => {
@@ -27,6 +28,9 @@ test('flujo real de personal, servicios y asistencia', async ({ page }) => {
   await ver('Inicio');
   await enlace('Registrar asistencia').click();
   await ver('Registrar asistencia');
+  await expect(enlace('Configuración → Supervisores')).toBeVisible();
+  await expect(enlace('Configuración → Servicios')).toBeVisible();
+  await expect(boton('Agregar servicio')).toBeDisabled();
   await enlace('Inicio').click();
   const folio = Date.now().toString().slice(-6);
   const guardia = 'Prueba Operativa ' + folio;
@@ -102,46 +106,7 @@ test('flujo real de personal, servicios y asistencia', async ({ page }) => {
   await expect(page.getByRole('cell', { name: 'Reingreso', exact: true })).toBeVisible();
 
   await comprobarEdicion(page, '001' + folio);
-  await enlace('Configuración').click();
-  await boton('Servicios').click();
-  const servicio = 'T-' + folio;
-  await campo('Clave del servicio').fill(servicio);
-  await campo('Nombre del servicio').fill('Servicio de prueba');
-  await opcion('Tipo de servicio', 'Temporal');
-  await boton('Registrar servicio').click();
-  await expect(page.getByText(servicio, { exact: true })).toBeVisible();
-  await boton('Supervisores').click();
-  await campo('Vincular empleado existente').fill(responsable);
-  page.once('dialog', dialog => dialog.accept());
-  await page.getByRole('button', { name: new RegExp(responsable) }).click();
-  await expect(page.getByRole('cell', { name: responsable })).toBeVisible();
-
-  await enlace('Asistencias').click();
-  await expect(boton('Consultar')).toBeVisible();
-  await enlace('Registrar asistencia').click();
-  await ver('Registrar asistencia');
-  await expect(boton('Consultar')).toHaveCount(0);
-  await opcion('Supervisor', responsable);
-  await opcion('Clasificación', 'Diurna');
-  await opcion('Servicio', servicio + ' · Servicio de prueba');
-  const elegir = async (empleado: string) => {
-    await campo('Buscar por nombre o número').fill(empleado);
-    await page.getByRole('button', { name: new RegExp(empleado + '.*Agregar empleado') }).click();
-  };
-  const registradas = page.getByRole('cell', { name: 'Registrada' });
-  await elegir(guardia);
-  await expect(registradas).toHaveCount(1);
-  await elegir('002' + folio);
-  await expect(registradas).toHaveCount(2);
-  await elegir(guardia);
-  await expect(page.getByRole('alert')).toContainText('ya está registrada');
-  await expect(registradas).toHaveCount(2);
-  await opcion('Clasificación', 'Nocturna');
-  await elegir(guardia);
-  await expect(registradas).toHaveCount(1);
-  await expect(page.getByRole('cell', { name: 'Nocturna' })).toBeVisible();
-  await enlace('Volver a asistencias').click();
-  await expect(registradas).toHaveCount(3);
+  await comprobarAsistencias(page, folio, guardia, responsable);
   await enlace('Reportes').click();
   await expect(page.getByRole('cell', { name: new RegExp(guardia) })).toHaveCount(2);
   await opcion('Periodo', 'Semanal');
@@ -152,9 +117,11 @@ test('flujo real de personal, servicios y asistencia', async ({ page }) => {
   await expect(page.getByRole('row').filter({ hasText: guardia })).toContainText(/años?/);
   await enlace('Usuarios y seguridad').click();
   await boton('Auditoría').click();
+  await expect(page.getByRole('cell', { name: 'falta.registrar' }).first()).toBeVisible();
   await expect(page.getByRole('cell', { name: 'asistencia.registrar' }).first()).toBeVisible();
   await enlace('Inicio').click();
   await expect(enlace(guardia)).toBeVisible();
+  await expect(page.locator('dd.azul')).toHaveText('4');
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(boton('Abrir menú')).toBeVisible();

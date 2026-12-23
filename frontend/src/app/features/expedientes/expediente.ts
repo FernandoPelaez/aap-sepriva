@@ -4,11 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { Sesion } from '@core/auth/sesion';
 import { Api } from '@core/services/api';
 import { Imagen } from '@shared/components/imagen/imagen';
+import { ListaAsistencia } from '@shared/components/lista-asistencia/lista-asistencia';
+import { Pagina, Presencia } from '@shared/models/comunes';
 import { fecha, hoy } from '@shared/utilities/fechas';
 import { Detalle } from './expediente.model';
 
 @Component({
-  selector: 'sp-expediente', imports: [FormsModule, RouterLink, Imagen],
+  selector: 'sp-expediente', imports: [FormsModule, RouterLink, Imagen, ListaAsistencia],
   templateUrl: './expediente.html', styleUrl: './expediente.scss'
 })
 export class Expediente {
@@ -17,6 +19,8 @@ export class Expediente {
   readonly permite = inject(Sesion).permite;
   readonly detalle = signal<Detalle | undefined>(undefined);
   readonly ocupado = signal(false);
+  readonly faltas = signal<Pagina<Presencia> | undefined>(undefined);
+  readonly consultando = signal(false);
   readonly fecha = fecha;
   readonly hoy = hoy();
   accion = '';
@@ -27,6 +31,13 @@ export class Expediente {
 
   async cargar() {
     this.detalle.set(await this.api.get<Detalle>('empleados/' + this.id));
+  }
+
+  async consultarFaltas(pagina = 1) {
+    if (this.consultando() || !this.permite('asistencias.consultar')) return;
+    this.consultando.set(true);
+    this.faltas.set(await this.api.get<Pagina<Presencia>>('asistencias/faltas/empleado/' + this.id, { pagina }));
+    this.consultando.set(false);
   }
 
   async guardar() {

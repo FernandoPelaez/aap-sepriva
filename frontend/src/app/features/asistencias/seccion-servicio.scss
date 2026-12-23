@@ -1,0 +1,60 @@
+section { margin-top: 22px; }
+.cabecera, .pendiente, .busqueda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+h2 {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+  span { margin-right: 8px; color: var(--azul-fuerte); }
+}
+
+.acciones {
+  margin: 0;
+  gap: 8px;
+  button { min-height: 37px; padding: 7px 12px; }
+}
+
+.busqueda {
+  background: var(--fondo);
+  border-left: 3px solid var(--azul);
+  margin-top: 10px;
+  align-items: flex-start;
+  padding: 14px;
+  sp-buscador { flex: 1 1 230px; min-width: 0; }
+  .cancelar { margin-top: 28px; }
+  &.falta { border-color: var(--rojo); }
+}
+
+.pendiente {
+  color: var(--muted);
+  font-size: 14px;
+  border-block: 1px solid var(--borde);
+  padding-block: 6px;
+  margin-top: 10px;
+  button.plano { color: var(--rojo); }
+}
+
+table { margin-top: 10px; table-layout: fixed; }
+th, td { padding: 8px 12px; overflow-wrap: anywhere; min-width: 0; }
+th:first-child { width: 17%; }
+th:last-child { width: 20%; }
+
+@media (max-width: 620px) {
+  .acciones { width: 100%; }
+  .acciones button { flex: 1; padding-inline: 7px; font-size: 13px; gap: 3px; }
+  .busqueda .cancelar { margin: 0; }
+  .busqueda { padding: 10px; }
+  th, td { padding: 8px 4px; font-size: 13px; }
+  th:first-child { width: 66px; }
+  th:last-child { width: 96px; }
+  .estado { font-size: 13px; gap: 4px; }
+}
+
+@media (max-width: 380px) {
+  .acciones button { flex-basis: 100%; }
+}

@@ -1,4 +1,5 @@
 using Sepriva.Application.Configuracion;
+using Sepriva.Application.Asistencias;
 
 namespace Sepriva.Api.Controllers.Configuracion;
 
@@ -10,7 +11,10 @@ public sealed class CatalogosController(CatalogosService service) : ControllerBa
     public Task<List<ServicioDto>> Servicios() => service.Servicios();
 
     [HttpGet("supervisores"), Requiere(Accesos.Supervisores, Accesos.Captura, Accesos.Correccion, Accesos.VerAsistencias)]
-    public Task<List<SupervisorDto>> Supervisores() => service.Supervisores();
+    public Task<List<SupervisorDto>> Supervisores(DateOnly? fecha) => service.Supervisores(fecha);
+
+    [HttpGet("candidatos"), Requiere(Accesos.Supervisores)]
+    public Task<List<Persona>> Candidatos(string? nombre) => service.Candidatos(nombre);
 
     [HttpPost("servicios"), Requiere(Accesos.Servicios)]
     public Task<long> Crear(DatosServicio datos) => service.Crear(datos);

@@ -1,0 +1,47 @@
+@let servicio = grupo().servicio;
+<section [attr.aria-label]="servicio.clave + ' · ' + servicio.nombre">
+  <div class="cabecera">
+    <h2 #titulo tabindex="-1"><span>{{ servicio.clave }}</span> {{ servicio.nombre }}</h2>
+    @if (servicio.activo) {
+      <div class="acciones">
+        <button [disabled]="ocupado()" [attr.aria-pressed]="accion() === 'asistencia'"
+          (click)="accion.set('asistencia')"><sp-icono nombre="mas" /> Agregar asistencia</button>
+        <button class="peligro" [disabled]="ocupado()" [attr.aria-pressed]="accion() === 'falta'"
+          (click)="accion.set('falta')"><sp-icono nombre="mas" /> Registrar falta</button>
+      </div>
+    } @else {
+      <span class="estado rojo">Servicio inactivo</span>
+    }
+  </div>
+
+  @if (accion(); as estado) {
+    <div class="busqueda" [class.falta]="estado === 'falta'">
+      <sp-buscador [dia]="dia()" [contexto]="estado" [bloqueado]="ocupado()"
+        [etiqueta]="estado === 'falta' ? 'Buscar empleado para registrar falta' : 'Buscar empleado para agregar asistencia'"
+        [accion]="estado === 'falta' ? 'Registrar falta' : 'Agregar asistencia'"
+        [peligro]="estado === 'falta'" (elegir)="elegir($event)" />
+      <button class="cancelar" [disabled]="ocupado()" (click)="accion.set(null)">Cancelar</button>
+    </div>
+  }
+  @if (grupo().empleados.length) {
+    <table>
+      <thead><tr><th>Número</th><th>Empleado</th><th>Estado</th></tr></thead>
+      <tbody>
+        @for (fila of grupo().empleados; track fila.empleadoId) {
+          <tr>
+            <td>{{ fila.numeroEmpleado }}</td>
+            <td>{{ fila.empleado }}</td>
+            <td><span class="estado" [class]="fila.estado === 'falta' ? 'rojo' : 'verde'">
+              {{ fila.estado === 'falta' ? 'Falta' : 'Asistencia' }}
+            </span></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <div class="pendiente">
+      <span>Sin registros. El servicio se guardará con la primera selección.</span>
+      <button class="plano" [disabled]="ocupado()" (click)="retirar.emit()">Retirar servicio</button>
+    </div>
+  }
+</section>

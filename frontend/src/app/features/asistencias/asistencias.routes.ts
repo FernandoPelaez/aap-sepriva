@@ -5,8 +5,8 @@ export const routes: Routes = [
   {
     path: 'registrar',
     canActivate: [permitido],
-    data: { permisos: ['asistencias.registrar'], registro: true },
-    loadComponent: () => import('./asistencias').then(m => m.Asistencias)
+    data: { permisos: ['asistencias.registrar'] },
+    loadComponent: () => import('./registro').then(m => m.Registro)
   },
   {
     path: '',

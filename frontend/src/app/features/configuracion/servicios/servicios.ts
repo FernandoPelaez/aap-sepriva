@@ -7,12 +7,11 @@ import { Catalogo } from '../catalogo';
 export class Servicios extends Catalogo<Servicio> {
   clave = '';
   nombre = '';
-  tipo = '';
 
   constructor() { super('servicios'); }
 
-  async crear() {
-    if (await this.agregar({ clave: this.clave, nombre: this.nombre, tipo: this.tipo }))
-      this.clave = this.nombre = this.tipo = '';
+  async crear(tipo: Servicio['tipo'] = 'permanente') {
+    if (await this.agregar({ clave: this.clave, nombre: this.nombre, tipo }))
+      this.clave = this.nombre = '';
   }
 }

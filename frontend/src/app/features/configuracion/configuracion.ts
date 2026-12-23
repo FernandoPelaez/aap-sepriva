@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { Sesion } from '@core/auth/sesion';
 import { Empresa } from './empresa/empresa';
 import { Servicios } from './servicios/servicios';
@@ -17,5 +18,6 @@ export class Configuracion {
     { titulo: 'Supervisores', visible: this.permite('supervisores.gestionar') },
     { titulo: 'Respaldos', visible: this.permite('respaldos.consultar', 'respaldos.generar') }
   ].filter(s => s.visible);
-  actual = this.secciones[0]?.titulo;
+  private readonly solicitada = inject(ActivatedRoute).snapshot.queryParamMap.get('seccion');
+  actual = this.secciones.find(s => s.titulo === this.solicitada)?.titulo ?? this.secciones[0]?.titulo;
 }

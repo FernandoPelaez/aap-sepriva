@@ -4,7 +4,7 @@ Sistema web para expedientes, movimientos laborales, servicios y listas de asist
 
 **Estado de la entrega.** Compilación y flujo integrado verificados en la nube con datos ficticios. La importación definitiva, las reglas operativas señaladas en [la revisión](docs/validacion-lista.md), la [matriz propuesta](docs/seguridad.md) y el despliegue requieren confirmación. Los respaldos permanecen sin conexión a AWS.
 
-Si ya utilizas Sepriva, sigue la [guía de actualización y consulta postal](docs/actualizacion.md). Conserva la base, las cuentas y el directorio de imágenes existentes.
+Si ya utilizas Sepriva, sigue la [guía de actualización y consulta postal](docs/actualizacion.md). Conserva la base, las cuentas y el directorio de imágenes existentes. **Antes de iniciar la API actualizada, ejecuta la migración [005_estado_asistencias.sql](database/005_estado_asistencias.sql)** siguiendo esa guía.
 
 ## 1. Preparación en Windows
 
@@ -42,7 +42,7 @@ psql -X -U postgres -d sepriva -v ON_ERROR_STOP=1 -v aplicacion=sepriva_app -f .
 psql -X -U postgres -d sepriva -c "SELECT count(*) FROM pg_tables WHERE schemaname='sepriva'"
 ```
 
-Verifica que el resultado sea 12. En una base ya instalada, revisa primero la versión del esquema y los privilegios. El instalador contiene el mismo diseño que el SQL independiente. Ejecutar ambos sobre una misma base provocaría conflictos. Los permisos de PostgreSQL de `permisos_runtime.sql` son técnicos y no conceden acceso a ninguna pantalla.
+Verifica que el resultado sea 12. En una base existente usa la [guía de actualización](docs/actualizacion.md). Los permisos de PostgreSQL de `permisos_runtime.sql` son técnicos y no conceden acceso a ninguna pantalla.
 
 ## 3. Configuración local
 
@@ -105,10 +105,11 @@ Abre [Sepriva Gestión](http://127.0.0.1:4200/acceso). Angular envía las solici
 1. En **Usuarios y seguridad**, una cuenta autorizada crea roles, selecciona permisos y asigna cada cuenta a un solo rol. Cada usuario puede editar sus datos en **Mi cuenta**.
 2. En **Empleados**, busca por número o nombre antes de registrar un alta. Captura los datos personales y, con permiso de edición, la foto. Pulsa **Siguiente**, completa domicilio y fecha de ingreso, y confirma con **Dar de alta**. Puedes volver con **Anterior** sin perder lo capturado.
 3. En el expediente, **Editar expediente** permite revisar los datos personales y el domicilio postal. **Descargar PDF** genera el historial en tamaño carta. Para una baja o un reingreso, abre ese mismo expediente. La antigüedad se calcula desde el último periodo.
-4. En **Configuración**, registra los servicios y vincula a los dos supervisores con sus expedientes una vez confirmados. Solo se requiere seleccionar al empleado una vez.
-5. En **Inicio** o **Asistencias**, pulsa **Registrar asistencia**. Elige fecha, supervisor, clasificación y servicio. Busca por nombre o número. El botón **Agregar empleado** de cada resultado registra la asistencia de inmediato y conserva la selección del servicio. Repite para cada empleado. En la consulta, **Corregir** exige un motivo y registra el cambio en auditoría.
-6. En el menú de usuario de la barra superior encontrarás **Mi cuenta** y **Cerrar sesión**. En pantallas pequeñas, abre los módulos con el botón de menú junto al logotipo.
-7. En **Reportes**, elige el tipo y los filtros. La semana se calcula de lunes a domingo. El intervalo personalizado admite otros cortes.
+4. En **Configuración → Supervisores**, elige **Agregar supervisor** y busca al empleado activo por nombre o número. En **Servicios**, registra cada clave y nombre con **Registrar servicio** o **Registrar temporal**. Ambos catálogos permiten desactivar y reactivar sus entradas.
+5. Desde **Inicio** o **Asistencias**, pulsa **Registrar asistencia**. Elige fecha, supervisor y clasificación. Con **Agregar servicio** incorpora tantos servicios como necesites. En cada sección elige **Agregar asistencia** o **Registrar falta** y selecciona al empleado. Cada registro se guarda al seleccionarlo y aparece al confirmar el servidor. Una sección vacía se conserva solo en pantalla hasta registrar a la primera persona.
+6. Consulta las pestañas **Diurnas**, **Nocturnas** o **Faltas**. **Continuar lista** recupera los registros de la misma fecha, supervisor y clasificación. **Corregir** requiere motivo y deja constancia en auditoría. Desde un expediente puedes consultar las faltas de todos los periodos del trabajador.
+7. En el menú de usuario de la barra superior encontrarás **Mi cuenta** y **Cerrar sesión**. En pantallas pequeñas, abre los módulos con el botón de menú junto al logotipo.
+8. En **Reportes**, elige el tipo y los filtros. La semana se calcula de lunes a domingo. El intervalo personalizado admite otros cortes.
 
 ## 7. Verificación y despliegue
 

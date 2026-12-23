@@ -14,7 +14,7 @@ GRANT UPDATE (nombre_completo, curp, rfc, nss, fotografia, fecha_nacimiento, dom
     ON sepriva.empleados TO :"aplicacion";
 GRANT UPDATE (fecha_baja, motivo_baja) ON sepriva.periodos_laborales TO :"aplicacion";
 GRANT UPDATE (activo) ON sepriva.servicios, sepriva.supervisores TO :"aplicacion";
-GRANT UPDATE (registro_asistencia_id, periodo_laboral_id, servicio_id) ON sepriva.asistencias TO :"aplicacion";
+GRANT UPDATE (registro_asistencia_id, periodo_laboral_id, servicio_id, estado) ON sepriva.asistencias TO :"aplicacion";
 -- FOR SHARE de validar_asistencia requiere autorización UPDATE sobre al menos una columna.
 -- No se permite cambiar la fecha de un registro que ya contiene asistencias.
 GRANT UPDATE (fecha) ON sepriva.registros_asistencia TO :"aplicacion";

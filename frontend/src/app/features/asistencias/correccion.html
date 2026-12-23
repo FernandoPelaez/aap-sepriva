@@ -1,0 +1,53 @@
+<section class="franja">
+  <h2>Corregir registro</h2>
+  <p>Original · {{ original().empleado }} · {{ original().claveServicio }} · {{ fecha(original().fecha) }}
+    · {{ original().jornada }} · {{ original().estado }}</p>
+  <div class="filtros campos">
+    <label>Fecha
+      <input type="date" [(ngModel)]="datos.fecha" [max]="hoy" [disabled]="ocupado()">
+    </label>
+    <label>Supervisor
+      <select [(ngModel)]="datos.supervisorId" [disabled]="ocupado()">
+        @for (s of supervisores(); track s.id) {
+          <option [ngValue]="s.id" [disabled]="!s.activo">{{ s.nombreCompleto }} · {{ s.numeroEmpleado }}</option>
+        }
+      </select>
+    </label>
+    <label>Clasificación
+      <select [(ngModel)]="datos.jornada" [disabled]="ocupado()">
+        <option value="diurna">Diurna</option><option value="nocturna">Nocturna</option>
+      </select>
+    </label>
+    <label>Servicio
+      <select [(ngModel)]="datos.servicioId" [disabled]="ocupado()">
+        @for (s of servicios(); track s.id) {
+          <option [ngValue]="s.id" [disabled]="!s.activo">{{ s.clave }} · {{ s.nombre }}</option>
+        }
+      </select>
+    </label>
+    <label>Estado
+      <select [(ngModel)]="datos.estado" [disabled]="ocupado()">
+        <option value="asistencia">Asistencia</option><option value="falta">Falta</option>
+      </select>
+    </label>
+  </div>
+  <p>Empleado seleccionado · {{ datos.numeroEmpleado }} · {{ datos.empleado }}</p>
+  <div class="filtros">
+    @if (datos.fecha && datos.fecha <= hoy) {
+      <sp-buscador etiqueta="Cambiar empleado" [dia]="datos.fecha" [bloqueado]="ocupado()" (elegir)="elegir($event)" />
+    }
+    <label>Motivo de corrección
+      <select [(ngModel)]="motivo" [disabled]="ocupado()">
+        <option value="">Selecciona un motivo</option>
+        <option>Estado incorrecto</option>
+        <option>Empleado incorrecto</option>
+        <option>Servicio incorrecto</option>
+        <option>Registro incorrecto</option>
+      </select>
+    </label>
+    <button [disabled]="!motivo || !datos.fecha || datos.fecha > hoy || ocupado()" (click)="guardar()">
+      {{ ocupado() ? 'Guardando…' : 'Guardar corrección' }}
+    </button>
+    <button class="cancelar" [disabled]="ocupado()" (click)="cerrar.emit()">Cancelar</button>
+  </div>
+</section>

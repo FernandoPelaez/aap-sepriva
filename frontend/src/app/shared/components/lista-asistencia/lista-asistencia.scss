@@ -5,11 +5,16 @@
 
 .supervisor span { display: none; }
 
-@container (min-width: 761px) {
-  :host(.registro) td { padding-block: 9px; }
+.operaciones button + button { margin-left: 14px; }
+.persona, .supervisor, .servicio { overflow-wrap: anywhere; }
+
+@container (min-width: 881px) {
+  th, td { padding: 9px; }
+  .persona, .supervisor { min-width: 116px; }
+  .operaciones { white-space: nowrap; }
 }
 
-@container (max-width: 760px) {
+@container (max-width: 880px) {
   table, tbody { display: block; }
   thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -35,8 +40,5 @@
   .supervisor span { display: inline; color: var(--muted); margin-right: 6px; }
   .servicio small { display: inline; margin-left: 6px; }
 
-  // En captura, los cuatro datos comunes siguen visibles sobre la lista.
-  :host(.registro) {
-    .servicio, .supervisor, .fecha, .jornada { display: none; }
-  }
+  .operaciones { grid-column: 1 / -1; }
 }

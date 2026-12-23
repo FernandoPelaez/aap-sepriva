@@ -1,13 +1,23 @@
-.seleccion label:nth-child(odd) {
-  flex-basis: 155px;
+.titulo { margin-bottom: 10px; }
+.pestanas { margin: 8px 0 20px; }
+.filtros {
+  display: grid;
+  margin: 0 0 26px;
+  grid-template-columns: 155px repeat(3, minmax(0, 1fr)) auto;
+  &.faltas { grid-template-columns: 155px repeat(3, minmax(0, 1fr)) 135px auto; }
 }
 
-.seleccion label:nth-child(even) {
-  flex: 1 1 238px;
+@media (max-width: 990px) {
+  .filtros, .filtros.faltas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .filtros:not(.faltas) label:nth-child(4) { grid-column: span 2; }
 }
 
-@media (max-width: 650px) {
-  .seleccion label:nth-child(n) {
-    flex: 1 1 100%;
-  }
+@media (max-width: 700px) {
+  .filtros, .filtros.faltas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filtros:not(.faltas) label:nth-child(4) { grid-column: auto; }
+  .filtros:not(.faltas) button { grid-column: 1 / -1; }
+}
+
+@media (max-width: 370px) {
+  .filtros, .filtros.faltas { grid-template-columns: minmax(0, 1fr); }
 }

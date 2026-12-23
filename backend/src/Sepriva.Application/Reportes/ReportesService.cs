@@ -18,7 +18,8 @@ public sealed class ReportesService(IStore db, Reloj reloj)
         var hoy = reloj.Hoy;
         var total = await db.Count(db.Query<Empleado>());
         var activos = await db.Count(db.Query<EstadoLaboral>().Where(e => e.Activo));
-        var asistencias = await db.Count(db.Query<AsistenciaDetalle>().Where(a => a.Fecha == hoy));
+        var asistencias = await db.Count(db.Query<AsistenciaDetalle>()
+            .Where(a => a.Fecha == hoy && a.Estado == EstadoAsistencia.Asistencia));
         return new Resumen(hoy, total, activos, total - activos, asistencias,
             await Recientes(false), await Recientes(true));
     });

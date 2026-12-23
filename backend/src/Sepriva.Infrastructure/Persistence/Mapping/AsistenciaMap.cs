@@ -12,6 +12,8 @@ internal sealed class AsistenciaMap : IEntityTypeConfiguration<Asistencia>
         entity.Property(x => x.RegistroAsistenciaId).HasColumnName("registro_asistencia_id");
         entity.Property(x => x.PeriodoLaboralId).HasColumnName("periodo_laboral_id");
         entity.Property(x => x.ServicioId).HasColumnName("servicio_id");
+        entity.Property(x => x.Estado).HasColumnName("estado")
+            .HasConversion(x => x.ToString().ToLowerInvariant(), x => Enum.Parse<EstadoAsistencia>(x, true));
         entity.Property(x => x.RegistradoEn).HasColumnName("registrado_en").ValueGeneratedOnAdd();
     }
 }

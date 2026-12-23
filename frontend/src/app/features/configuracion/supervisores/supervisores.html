@@ -1,15 +1,25 @@
-<h2>Supervisores</h2>
-<div class="filtros">
-  <sp-buscador etiqueta="Vincular empleado existente" [dia]="dia" [bloqueado]="ocupado()" (elegir)="vincular($event)" />
+<div class="titulo">
+  <h2>Supervisores</h2>
+  @if (!buscando()) {
+    <button (click)="buscando.set(true)">Agregar supervisor</button>
+  }
 </div>
+@if (buscando()) {
+  <div class="filtros">
+    <sp-buscador etiqueta="Buscar empleado activo" [candidatos]="true" accion="Vincular"
+      [bloqueado]="ocupado()" (elegir)="vincular($event)" />
+    <button class="cancelar" [disabled]="ocupado()" (click)="buscando.set(false)">Cancelar</button>
+  </div>
+  <p>Si el empleado ya figura en esta lista, puedes reactivarlo desde su fila.</p>
+}
 <div class="tabla"><table>
-  <thead><tr><th>Empleado</th><th>Estado</th><th>Acción</th></tr></thead>
+  <thead><tr><th>Número</th><th>Empleado</th><th>Estado</th><th>Acción</th></tr></thead>
   <tbody>
     @for (s of items(); track s.id) {
-      <tr><td>{{ s.nombreCompleto }}</td>
+      <tr><td>{{ s.numeroEmpleado }}</td><td>{{ s.nombreCompleto }}</td>
         <td><span class="estado" [class]="s.activo ? 'verde' : 'rojo'">{{ s.activo ? 'Activo' : 'Inactivo' }}</span></td>
         <td><button [class]="s.activo ? 'cancelar' : 'positivo'" [disabled]="ocupado()" (click)="cambiar(s)">
           {{ s.activo ? 'Desactivar' : 'Activar' }}</button></td></tr>
-    } @empty { <tr><td class="vacio" colspan="3">Sin supervisores vinculados.</td></tr> }
+    } @empty { <tr><td class="vacio" colspan="4">Sin supervisores vinculados.</td></tr> }
   </tbody>
 </table></div>

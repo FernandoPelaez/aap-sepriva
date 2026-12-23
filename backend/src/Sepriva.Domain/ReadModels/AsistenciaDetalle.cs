@@ -18,6 +18,7 @@ public sealed class AsistenciaDetalle
     public string Empleado { get; init; } = string.Empty;
     public long PeriodoLaboralId { get; init; }
     public long ServicioId { get; init; }
+    public EstadoAsistencia Estado { get; init; }
     public string ClaveServicio { get; init; } = string.Empty;
     public string Servicio { get; init; } = string.Empty;
     public DateTimeOffset RegistradoEn { get; init; }

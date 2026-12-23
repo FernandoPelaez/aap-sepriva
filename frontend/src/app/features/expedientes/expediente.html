@@ -58,4 +58,14 @@
       }
     </tbody>
   </table></div>
+  @if (permite('asistencias.consultar')) {
+    <div class="acciones">
+      <button class="secundario" [disabled]="consultando()" (click)="faltas() ? faltas.set(undefined) : consultarFaltas()">
+        {{ consultando() ? 'Consultando…' : faltas() ? 'Ocultar historial de faltas' : 'Consultar historial de faltas' }}
+      </button>
+    </div>
+    @if (faltas(); as historial) {
+      <sp-lista-asistencia [datos]="historial" [faltas]="true" (pagina)="consultarFaltas($event)" />
+    }
+  }
 }

@@ -37,6 +37,8 @@ La descarga de un respaldo implica acceso a la totalidad de la base, incluso a h
 | Configuración | `empresa.gestionar`, `servicios.gestionar`, `supervisores.gestionar` |
 | Respaldos | `respaldos.consultar`, `respaldos.generar`, `respaldos.descargar` |
 
+Para recuperar una lista se requiere `asistencias.consultar`. La captura con solo `asistencias.registrar` permite guardar selecciones, y el resumen se limita a lo confirmado en esa pantalla. El historial en el expediente exige tanto `expedientes.consultar` como `asistencias.consultar`. El permiso `reportes.consultar` por sí solo permite consultar presencias y excluye las faltas. La API audita las altas como `asistencia.registrar` o `falta.registrar` y los cambios como `asistencia.corregir`, con referencias, estado anterior, estado nuevo y motivo predefinido.
+
 Para usar la edición y los movimientos desde la interfaz, incluye listado y consulta del expediente. Las correcciones necesitan consulta de asistencias y las descargas de respaldos requieren consultar el historial para seleccionar el archivo. La cuenta sin acceso al resumen inicia en Mi cuenta. Una sesión autenticada puede cambiar sus propios datos y contraseña. Las pantallas y la API comprueban las operaciones por separado.
 
 ## Controles implementados

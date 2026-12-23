@@ -85,6 +85,24 @@ BEGIN
     INSERT INTO sepriva.asistencias (registro_asistencia_id, periodo_laboral_id, servicio_id)
     VALUES (registro, segundo_periodo, servicio);
 
+    IF NOT EXISTS (SELECT 1 FROM sepriva.v_asistencias
+                   WHERE registro_asistencia_id = registro AND estado = 'asistencia') THEN
+        RAISE EXCEPTION 'La asistencia predeterminada no aparece en la vista';
+    END IF;
+
+    BEGIN
+        INSERT INTO sepriva.asistencias (registro_asistencia_id, periodo_laboral_id, servicio_id, estado)
+        VALUES (registro, segundo_periodo, servicio, 'falta');
+        RAISE EXCEPTION 'Se aceptó una falta y una asistencia en el mismo servicio';
+    EXCEPTION WHEN unique_violation THEN NULL;
+    END;
+
+    BEGIN
+        UPDATE sepriva.asistencias SET estado = 'invalido' WHERE registro_asistencia_id = registro;
+        RAISE EXCEPTION 'Se aceptó un estado desconocido';
+    EXCEPTION WHEN check_violation THEN NULL;
+    END;
+
     BEGIN
         INSERT INTO sepriva.asistencias (registro_asistencia_id, periodo_laboral_id, servicio_id)
         VALUES (registro, segundo_periodo, servicio);

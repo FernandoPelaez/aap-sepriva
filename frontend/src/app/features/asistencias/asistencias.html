@@ -1,156 +1,69 @@
 <div class="titulo">
-  @if (registro) {
-    <h1>Registrar asistencia</h1>
-    <a routerLink="/asistencias">Volver a asistencias</a>
-  } @else {
-    <h1>Asistencias</h1>
-    @if (permite('asistencias.registrar') && !original) {
-      <a class="boton" routerLink="/asistencias/registrar">
-        <sp-icono nombre="mas" /> Registrar asistencia
-      </a>
-    }
+  <h1>Asistencias</h1>
+  @if (permite('asistencias.registrar') && !original()) {
+    <a class="boton" routerLink="/asistencias/registrar"><sp-icono nombre="mas" /> Registrar asistencia</a>
   }
 </div>
 
-@if (registro || permite('asistencias.consultar')) {
-  <div class="filtros seleccion">
-    <label>
-      Fecha
-      <input
-        type="date"
-        [(ngModel)]="dia"
-        [max]="hoy"
-        [disabled]="ocupado()"
-        (ngModelChange)="cargar()"
-        required
-      >
+@if (original(); as fila) {
+  <sp-correccion [original]="fila" [servicios]="servicios()" [supervisores]="supervisores()"
+    (cerrar)="corregir(null)" />
+} @else if (permite('asistencias.consultar')) {
+  <nav class="pestanas" aria-label="Consultas de asistencia">
+    @for (p of pestanas; track p.clave) {
+      <button [class.actual]="memoria.pestana === p.clave"
+        [attr.aria-pressed]="memoria.pestana === p.clave" (click)="cambiar(p.clave)">{{ p.nombre }}</button>
+    }
+  </nav>
+
+  <form class="filtros" [class.faltas]="faltas" ngNativeValidate (ngSubmit)="cargar()">
+    <label>Fecha
+      <input name="fecha" type="date" required [max]="hoy" [(ngModel)]="filtros.fecha" (change)="cargar()">
     </label>
-
-    <label>
-      Supervisor
-      <select
-        [(ngModel)]="supervisorId"
-        [disabled]="ocupado()"
-        (ngModelChange)="cargar()"
-      >
-        <option [ngValue]="null">{{ registro ? 'Selecciona' : 'Todos' }}</option>
-
+    <label>Empleado
+      <input name="buscar" type="search" maxlength="200" placeholder="Nombre o número"
+        [(ngModel)]="filtros.buscar">
+    </label>
+    <label>Supervisor
+      <select name="supervisor" [(ngModel)]="filtros.supervisorId" (ngModelChange)="cargar()">
+        <option [ngValue]="null">Todos</option>
         @for (s of supervisores(); track s.id) {
-          <option [ngValue]="s.id">
-            {{ s.nombreCompleto }}{{ s.activo ? '' : ' (inactivo)' }}
-          </option>
+          <option [ngValue]="s.id">{{ s.nombreCompleto }}{{ s.activo ? '' : ' (inactivo)' }}</option>
         }
       </select>
     </label>
-
-    <label>
-      Clasificación
-      <select
-        [(ngModel)]="jornada"
-        [disabled]="ocupado()"
-        (ngModelChange)="cargar()"
-      >
-        <option value="">{{ registro ? 'Selecciona' : 'Ambas' }}</option>
-        <option value="diurna">Diurna</option>
-        <option value="nocturna">Nocturna</option>
-      </select>
-    </label>
-
-    <label>
-      Servicio
-      <select
-        [(ngModel)]="servicioId"
-        [disabled]="ocupado()"
-        (ngModelChange)="cargar()"
-      >
-        <option [ngValue]="null">{{ registro ? 'Selecciona' : 'Todos' }}</option>
-
+    <label>Servicio
+      <select name="servicio" [(ngModel)]="filtros.servicioId" (ngModelChange)="cargar()">
+        <option [ngValue]="null">Todos</option>
         @for (s of servicios(); track s.id) {
-          <option [ngValue]="s.id">
-            {{ s.clave }} · {{ s.nombre }}{{ s.activo ? '' : ' (inactivo)' }}
-          </option>
+          <option [ngValue]="s.id">{{ s.clave }} · {{ s.nombre }}{{ s.activo ? '' : ' (inactivo)' }}</option>
         }
       </select>
     </label>
-
-    @if (!registro && !original) {
-      <button (click)="cargar()">Consultar</button>
+    @if (faltas) {
+      <label>Clasificación
+        <select name="jornada" [(ngModel)]="filtros.jornada" (ngModelChange)="cargar()">
+          <option value="">Ambas</option>
+          <option value="diurna">Diurna</option>
+          <option value="nocturna">Nocturna</option>
+        </select>
+      </label>
     }
-  </div>
-}
+    <button [disabled]="cargando()"><sp-icono nombre="buscar" /> Consultar</button>
+  </form>
 
-<!-- Registro y corrección de asistencias -->
-@if (registro || original) {
-  <section class="franja">
-    @if (original) {
-      <h2>Corregir asistencia</h2>
-      <p>
-        Registro original de {{ original.empleado }} en
-        {{ original.claveServicio }}. Ajusta los campos superiores
-        o selecciona otro empleado.
-      </p>
-    } @else {
-      <h2>Agregar empleados</h2>
-      <p>
-        {{ disponible
-          ? 'Busca por nombre o número. Cada selección registra la asistencia de inmediato.'
-          : 'Elige una fecha, un supervisor activo, la clasificación y un servicio activo.'
-        }}
-      </p>
-    }
-
-    <!-- Selección del empleado -->
-    @if (disponible) {
-      <div class="filtros">
-        <sp-buscador
-          [dia]="dia"
-          [contexto]="supervisorId + '/' + jornada + '/' + servicioId"
-          [accion]="registro ? 'Agregar empleado' : ''"
-          [bloqueado]="ocupado()"
-          (elegir)="seleccionar($event)"
-        />
-      </div>
-    }
-
-    <!-- Formulario de corrección -->
-    @if (original && persona) {
-      <p>Empleado seleccionado · {{ persona.nombreCompleto }}</p>
-
-      <div class="filtros">
-        <label class="largo">
-          Motivo de corrección
-          <select [(ngModel)]="motivo">
-            <option value="">Selecciona un motivo</option>
-            <option>Empleado incorrecto</option>
-            <option>Servicio incorrecto</option>
-            <option>Registro incorrecto</option>
-          </select>
-        </label>
-
-        <button
-          [disabled]="!motivo || !disponible || ocupado()"
-          (click)="registrar(persona)"
-        >
-          Guardar corrección
-        </button>
-
-        <button class="cancelar" [disabled]="ocupado()" (click)="cancelar()">
-          Cancelar
-        </button>
-      </div>
-    }
-  </section>
-}
-
-<!-- Listado de asistencias registradas -->
-@if (pagina(); as p) {
-  <h2>Asistencias registradas</h2>
-
-  <sp-lista-asistencia
-    [class.registro]="registro"
-    [datos]="p"
-    [editable]="!registro && permite('asistencias.corregir') && !original && !ocupado()"
-    (corregir)="corregir($event)"
-    (pagina)="cargar($event)"
-  />
+  <h2>{{ faltas ? 'Faltas registradas' : memoria.pestana === 'diurna' ? 'Asistencias diurnas' : 'Asistencias nocturnas' }}</h2>
+  @if (cargando()) {
+    <p role="status">Consultando registros…</p>
+  } @else if (!filtros.fecha || filtros.fecha > hoy) {
+    <p role="alert">Selecciona una fecha válida hasta hoy.</p>
+  } @else if (pagina(); as datos) {
+    <sp-lista-asistencia [datos]="datos" [faltas]="faltas"
+      [editable]="permite('asistencias.corregir')" [reanudable]="permite('asistencias.registrar')"
+      (corregir)="corregir($event)" (continuar)="continuar($event)" (pagina)="cargar($event)" />
+  } @else {
+    <p role="alert">No se pudieron cargar los registros. Pulsa Consultar para reintentar.</p>
+  }
+} @else {
+  <p>Tu rol no permite consultar listas guardadas.</p>
 }

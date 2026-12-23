@@ -107,13 +107,15 @@ CREATE TABLE sepriva.registros_asistencia (
 CREATE INDEX ix_registros_supervisor ON sepriva.registros_asistencia (supervisor_id);
 CREATE INDEX ix_registros_usuario ON sepriva.registros_asistencia (usuario_id);
 
--- Existir en esta tabla equivale a tener la asistencia marcada.
+-- Hay una sola marca por lista, periodo y servicio, independientemente de su estado.
 CREATE TABLE sepriva.asistencias (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     registro_asistencia_id bigint NOT NULL REFERENCES sepriva.registros_asistencia(id) ON DELETE RESTRICT,
     periodo_laboral_id bigint NOT NULL REFERENCES sepriva.periodos_laborales(id) ON DELETE RESTRICT,
     servicio_id bigint NOT NULL REFERENCES sepriva.servicios(id) ON DELETE RESTRICT,
     registrado_en timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    estado varchar(10) NOT NULL DEFAULT 'asistencia'
+        CONSTRAINT ck_asistencias_estado CHECK (estado IN ('asistencia', 'falta')),
     CONSTRAINT uq_asistencia UNIQUE (registro_asistencia_id, periodo_laboral_id, servicio_id)
 );
 

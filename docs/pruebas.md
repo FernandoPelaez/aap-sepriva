@@ -89,10 +89,19 @@ Si ya dispones de un Chromium compatible, indica en `CHROMIUM_PATH` la ruta abso
 | Instalador SQL | Bases de pruebas nuevas en PostgreSQL 17.12 con btree_gist 1.7. Se comprobó la aceptación de Ñ y el rechazo de caracteres inválidos en el RFC. |
 | Compilación .NET 10 Release | 6 proyectos, analizadores del SDK habilitados, 0 errores y 0 advertencias de compilación. |
 | xUnit | 22 casos unitarios y 10 de integración, incluido el recorrido con ASP.NET Core y PostgreSQL. El contrato HTTP de Postali se prueba con respuestas simuladas. |
-| Angular | Comprobación estricta de plantillas y tipos, compilación de producción y 16 pruebas Vitest en 4 archivos. |
-| Navegador | 1 recorrido Playwright con Chromium 156, Angular, API Release y PostgreSQL. Revisión adicional de Inicio, edición y captura de asistencias en diez anchos entre 320 y 1536 píxeles. |
+| Angular | Comprobación estricta de plantillas y tipos, compilación de producción y 21 pruebas Vitest en 5 archivos. |
+| Navegador | 1 recorrido Playwright con Chromium 156, Angular, API Release y PostgreSQL. Revisión adicional de captura, búsqueda, corrección, diurnas y faltas en diez anchos entre 320 y 1536 píxeles. |
 | Dependencias | npm audit y NuGet con transitivas no informaron vulnerabilidades conocidas en las fuentes consultadas durante la revisión. |
 | AWS | Se verificó la respuesta 503 sin configuración. No se solicitó, generó ni descargó un respaldo real. |
+
+### Listas de asistencia
+
+- Se instaló el esquema de `b750a0a` en una base aislada con 54 empleados activos ficticios, 54 periodos y 54 asistencias. Después de aplicar `database/005_estado_asistencias.sql` se compararon los empleados, los periodos y los identificadores, relaciones y fechas de registro de las asistencias. Coincidieron íntegramente. La vista devolvió 54 asistencias. Se registró una falta y se corrigió otro estado con el rol de la API. Al repetir la migración se mantuvieron las dos faltas y el rol siguió sin permiso de eliminación.
+- `database/tests/integridad.sql` comprueba el valor predeterminado, la restricción de estados y la unicidad independiente del estado. En el recorrido de integración, un envío concurrente de asistencia y falta para la misma clave produce un éxito y un conflicto HTTP 409. Se comprueban el periodo sin empleo entre dos altas, los catálogos inactivos, el historial de ambos periodos, la corrección auditada y la denegación de accesos parciales.
+- Vitest simula una respuesta tardía, un doble clic y un fallo de guardado. Comprueba la separación de filtros por sesión, el resumen y los servicios inactivos. Playwright verifica los avisos sin catálogos, la vinculación y reactivación del supervisor, servicios permanente y temporal, búsquedas por número y nombre, faltas de ambas clasificaciones, filtros, reanudación, expediente y exclusión de faltas en Inicio y Reportes.
+- En una comprobación adicional con Chromium se recargó la página, se simuló un error 503 al guardar y se recuperó una lista anterior con 30 asistencias y una falta desde la segunda página de resultados. Se verificaron el cambio de estado con motivo, la auditoría y la navegación restringida con un rol de consulta.
+
+### Cobertura general
 
 La prueba integral comprueba creación, edición, código con ceros, alta fallida con reversión, baja, reingreso, reinicio de antigüedad, historial, supervisor, activación de servicios, asistencia concurrente, corrección, reportes, auditoría, protección CSRF, permisos retirados en una sesión, desactivación de cuenta, cierre y rechazo de la cookie anterior. Se solicitó también el documento OpenAPI. El middleware se probó con excepciones de PostgreSQL simuladas para 28P01, 23505 y 23514, verificando el estado HTTP, el cuerpo y los datos de diagnóstico.
 

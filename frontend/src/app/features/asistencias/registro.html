@@ -1,0 +1,107 @@
+<div class="titulo">
+  <h1>Registrar asistencia</h1>
+  <a [routerLink]="lista.guardando() ? null : '/asistencias'" [attr.aria-disabled]="lista.guardando()">Volver a asistencias</a>
+</div>
+
+<div class="encabezado">
+  <label>Fecha
+    <input type="date" required [max]="hoy" [disabled]="lista.guardando()"
+      [(ngModel)]="datos.fecha" (ngModelChange)="catalogos()">
+  </label>
+  <label>Supervisor
+    <select [(ngModel)]="datos.supervisorId" (ngModelChange)="cambiar()"
+      [disabled]="cargando() || error() || lista.guardando() || !supervisores().length">
+      <option [ngValue]="null">Selecciona un supervisor</option>
+      @for (s of supervisores(); track s.id) {
+        <option [ngValue]="s.id">{{ s.nombreCompleto }} · {{ s.numeroEmpleado }}</option>
+      }
+    </select>
+  </label>
+  <label>Clasificación
+    <select [(ngModel)]="datos.jornada" (ngModelChange)="cambiar()" [disabled]="lista.guardando()">
+      <option value="">Selecciona</option>
+      <option value="diurna">Diurna</option>
+      <option value="nocturna">Nocturna</option>
+    </select>
+  </label>
+</div>
+
+@if (!fechaValida) {
+  <p role="alert">Selecciona una fecha válida hasta hoy.</p>
+} @else if (cargando()) {
+  <p role="status">Cargando supervisores y servicios…</p>
+} @else if (error() || lista.error()) {
+  <p role="alert">No se pudo recuperar la lista completa. Comprueba la conexión y vuelve a intentarlo.
+    <button class="plano" (click)="catalogos()">Reintentar</button>
+  </p>
+} @else {
+  @if (!supervisores().length) {
+    <p class="aviso-config">No hay supervisores activos con periodo válido en esta fecha.
+      @if (permite('supervisores.gestionar')) {
+        <a routerLink="/configuracion" [queryParams]="{seccion: 'Supervisores'}">Configuración → Supervisores</a>
+      } @else { Solicita el alta en Configuración → Supervisores. }
+    </p>
+  }
+  @if (!activos().length) {
+    <p class="aviso-config">No hay servicios activos. Registra o activa un servicio en
+      @if (permite('servicios.gestionar')) {
+        <a routerLink="/configuracion" [queryParams]="{seccion: 'Servicios'}">Configuración → Servicios</a>
+      } @else { Configuración → Servicios. }
+    </p>
+  }
+}
+
+<div class="barra">
+  <button [disabled]="!completo || !activos().length || lista.cargando() || lista.guardando() || lista.error()"
+    [attr.aria-expanded]="selector()" (click)="alternar()">
+    <sp-icono nombre="mas" /> Agregar servicio
+  </button>
+  @if (lista.cargando()) {
+    <span role="status">Recuperando lista…</span>
+  } @else if (completo && !lista.error()) {
+    <div class="resumen" aria-live="polite">
+      <strong>Resumen de la lista</strong>
+      <span>Servicios <b>{{ lista.resumen().servicios }}</b></span>
+      <span>Asistencias <b class="verde">{{ lista.resumen().asistencias }}</b></span>
+      <span>Faltas <b class="rojo">{{ lista.resumen().faltas }}</b></span>
+    </div>
+  } @else if (supervisores().length && activos().length && !error() && !lista.error() && fechaValida && !cargando()) {
+    <span>Elige supervisor y clasificación para iniciar o continuar una lista.</span>
+  }
+</div>
+
+@if (selector()) {
+  <div class="selector" (keydown.escape)="alternar()">
+    <label>Buscar servicio
+      <input #buscarServicio type="search" placeholder="Clave o nombre del servicio" autocomplete="off"
+        [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)" maxlength="150">
+    </label>
+    <button class="cancelar" (click)="alternar()">Cancelar</button>
+    <div class="opciones">
+      @for (s of opciones(); track s.id) {
+        <button class="plano" [disabled]="lista.guardando()" (click)="agregar(s)">
+          <span><strong>{{ s.clave }}</strong> · {{ s.nombre }}</span>
+          <sp-icono nombre="mas" />
+        </button>
+      } @empty {
+        <p>{{ busqueda() ? 'Sin coincidencias entre los servicios disponibles.' : 'Ya agregaste todos los servicios activos.' }}</p>
+      }
+    </div>
+  </div>
+}
+
+@if (completo && !lista.cargando() && !lista.error()) {
+  @if (!lista.puedeConsultar) {
+    <p>Tu rol permite registrar. El resumen solo incluye las capturas confirmadas en esta pantalla.</p>
+  }
+  @if (lista.guardando()) { <p role="status">Guardando registro…</p> }
+  @for (grupo of lista.grupos(); track grupo.servicio.id) {
+    <sp-seccion-servicio [grupo]="grupo" [dia]="datos.fecha" [ocupado]="lista.guardando()"
+      (marcar)="lista.registrar($event)" (retirar)="lista.retirar(grupo.servicio.id)" />
+  } @empty {
+    @if (activos().length) {
+      <p class="vacio">Agrega un servicio para registrar asistencias y faltas.
+        Cada selección se guarda al recibir la confirmación del servidor.</p>
+    }
+  }
+}

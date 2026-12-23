@@ -1,6 +1,6 @@
 <div class="tabla"><table>
-  <thead><tr><th>Fecha</th><th>Clasificación</th><th>Servicio</th><th>Empleado</th><th>Supervisor</th><th>Asistencia</th>
-    @if (editable()) { <th>Acción</th> }
+  <thead><tr><th>Fecha</th><th>Clasificación</th><th>Servicio</th><th>Empleado y número</th><th>Supervisor</th><th>Estado</th>
+    @if (editable() || reanudable()) { <th>Acciones</th> }
   </tr></thead>
   <tbody>
     @for (a of datos().items; track a.id) {
@@ -10,10 +10,23 @@
         <td class="servicio">{{ a.claveServicio }}<small>{{ a.servicio }}</small></td>
         <td class="persona">{{ a.empleado }}<small>{{ a.numeroEmpleado }}</small></td>
         <td class="supervisor"><span>Supervisor</span>{{ a.supervisor }}</td>
-        <td class="resultado"><span class="estado verde">Registrada</span></td>
-        @if (editable()) { <td><button class="plano" (click)="corregir.emit(a)">Corregir</button></td> }
+        <td class="resultado">
+          <span class="estado" [class]="a.estado === 'falta' ? 'rojo' : 'verde'">
+            {{ a.estado === 'falta' ? 'Falta' : 'Asistencia' }}
+          </span>
+        </td>
+        @if (editable() || reanudable()) {
+          <td class="operaciones">
+            @if (reanudable()) { <button class="plano" (click)="continuar.emit(a)">Continuar lista</button> }
+            @if (editable()) { <button class="plano" (click)="corregir.emit(a)">Corregir</button> }
+          </td>
+        }
       </tr>
-    } @empty { <tr><td class="vacio" [attr.colspan]="editable() ? 7 : 6">Sin asistencias para esta consulta.</td></tr> }
+    } @empty {
+      <tr><td class="vacio" [attr.colspan]="editable() || reanudable() ? 7 : 6">
+        {{ faltas() ? 'Sin faltas para esta consulta.' : 'Sin asistencias para esta consulta.' }}
+      </td></tr>
+    }
   </tbody>
 </table></div>
 <sp-paginador [datos]="datos()" (cambio)="pagina.emit($event)" />
