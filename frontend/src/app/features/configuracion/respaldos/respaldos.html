@@ -1,0 +1,46 @@
+<h2>Respaldos</h2>
+<div class="acciones">
+  @if (permite('respaldos.generar')) {
+    <button [disabled]="ocupado()" (click)="solicitar()">
+      Solicitar respaldo
+    </button>
+  }
+  @if (permite('respaldos.consultar')) {
+    <button class="secundario" [disabled]="ocupado()" (click)="consultar()">
+      Actualizar historial
+    </button>
+  }
+</div>
+
+@if (historial(); as registros) {
+  <div class="tabla">
+    <table>
+      <thead>
+        <tr>
+          <th>Inicio</th>
+          <th>Estado</th>
+          <th>Archivo</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (registro of registros; track registro.id) {
+          <tr>
+            <td>{{ (registro.inicio | date:'dd/MM/yyyy HH:mm') || '—' }}</td>
+            <td>{{ registro.estado }}</td>
+            <td>
+              @if (registro.estado === 'SUCCEEDED' && permite('respaldos.descargar')) {
+                <a [href]="'/api/respaldos/' + registro.id" download>Descargar</a>
+              } @else {
+                —
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td class="vacio" colspan="3">No hay respaldos registrados.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
