@@ -1,10 +1,15 @@
+using Sepriva.Application.Personal;
+
 namespace Sepriva.Application.Reportes;
 
 public record MovimientoReciente(long Id, string NumeroEmpleado, string NombreCompleto, DateOnly Fecha, string Tipo);
 public record Resumen(DateOnly Fecha, int Total, int Activos, int Inactivos, int Asistencias,
     List<MovimientoReciente> Altas, List<MovimientoReciente> Bajas);
 public record FilaLaboral(string NumeroEmpleado, string NombreCompleto, string Estado, DateOnly? Fecha,
-    DateOnly? Baja, int? AntiguedadDias);
+    DateOnly? Baja, int? AntiguedadDias)
+{
+    public string? Antiguedad => AntiguedadLaboral.Describir(Fecha, AntiguedadDias);
+}
 
 public sealed class ReportesService(IStore db, Reloj reloj)
 {

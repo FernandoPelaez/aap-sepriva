@@ -24,21 +24,71 @@ test('flujo real de personal, servicios y asistencia', async ({ page }) => {
   const folio = Date.now().toString().slice(-6);
   const guardia = 'Prueba Operativa ' + folio;
   const responsable = 'Prueba Responsable ' + folio;
+  const ubicacion = { estado: 'Sinaloa', municipio: 'Ahome', ciudad: 'Los Mochis' };
+  await page.route('**/api/codigos-postales/81220', route => route.fulfill({
+    json: [
+      { ...ubicacion, nombre: 'Jiquilpan' },
+      { ...ubicacion, nombre: 'Sector Fátima' }
+    ]
+  }));
+  await page.route('**/api/codigos-postales/00000', route => route.fulfill({ status: 503 }));
+
   for (const [codigo, nombre] of [['001' + folio, guardia], ['002' + folio, responsable]]) {
     await enlace('Empleados').click();
     await enlace('Registrar empleado').click();
+    await boton('Siguiente').click();
+    await expect(campo('Número de empleado')).toBeVisible();
     await campo('Número de empleado').fill(codigo);
     await campo('Nombre completo').fill(nombre);
+    if (nombre === guardia) {
+      await campo('RFC').fill('INCOMPLETO');
+      await boton('Siguiente').click();
+      await expect(page.getByRole('alert')).toContainText('RFC');
+      await campo('RFC').fill('XÑXX' + folio + 'ZZZ');
+      const imagen = await page.evaluate(() => document.createElement('canvas').toDataURL());
+      await page.locator('input[type=file]').setInputFiles({
+        name: 'prueba.png',
+        mimeType: 'image/png',
+        buffer: Buffer.from(imagen.split(',')[1], 'base64')
+      });
+      await expect(boton('Cambiar fotografía')).toBeVisible();
+    }
+    await boton('Siguiente').click();
+    if (nombre === guardia) {
+      await campo('Código postal').fill('81220');
+      await expect(campo('Estado')).toHaveValue('Sinaloa');
+      await expect(campo('Municipio')).toHaveValue('Ahome');
+      await expect(campo('Ciudad')).toHaveValue('Los Mochis');
+      await opcion('Colonia', 'Jiquilpan');
+      await campo('Calle').fill('Calle de prueba');
+      await boton('Anterior').click();
+      await expect(campo('Nombre completo')).toHaveValue(nombre);
+      await expect(boton('Cambiar fotografía')).toBeVisible();
+      await boton('Siguiente').click();
+      await expect(campo('Calle')).toHaveValue('Calle de prueba');
+    } else {
+      await campo('Código postal').fill('00000');
+      await expect(page.getByText(/Catálogo no disponible/)).toBeVisible();
+      await campo('Colonia').fill('Colonia manual');
+      await campo('Estado').fill('Sinaloa');
+    }
     await campo('Fecha de ingreso').fill('2020-01-01');
-    await boton('Guardar').click();
+    await boton('Dar de alta').click();
     await ver(nombre);
     await expect(page.getByText('Núm. ' + codigo, { exact: false })).toBeVisible();
+    if (nombre === guardia) {
+      await expect(page.getByText(/Calle de prueba, col. Jiquilpan/)).toBeVisible();
+      await expect(page.getByRole('img', { name: 'Fotografía' })).toBeVisible();
+    } else {
+      await expect(page.getByText(/Colonia manual/)).toBeVisible();
+    }
   }
 
   await boton('Dar de baja').click();
   await campo('Fecha de baja').fill('2020-02-01');
   await campo('Motivo de baja').fill('Prueba de baja');
   await boton('Confirmar baja').click();
+  await expect(page.getByText('1 mes', { exact: true })).toBeVisible();
   await boton('Registrar reingreso').click();
   await campo('Fecha de reingreso').fill('2020-02-02');
   await boton('Confirmar reingreso').click();
@@ -62,14 +112,33 @@ test('flujo real de personal, servicios y asistencia', async ({ page }) => {
   await opcion('Supervisor', responsable);
   await opcion('Clasificación', 'Diurna');
   await opcion('Servicio', servicio + ' · Servicio de prueba');
-  await campo('Buscar por nombre o número').fill(guardia);
-  await page.getByRole('button', { name: new RegExp(guardia) }).click();
-  await expect(page.getByRole('cell', { name: 'Registrada' })).toBeVisible();
+  const elegir = async (empleado: string) => {
+    await campo('Buscar por nombre o número').fill(empleado);
+    await page.getByRole('button', { name: new RegExp(empleado) }).click();
+  };
+  const registradas = page.getByRole('cell', { name: 'Registrada' });
+  await elegir(guardia);
+  await expect(registradas).toHaveCount(0);
+  await boton('Agregar empleado').click();
+  await expect(registradas).toHaveCount(1);
+  await elegir(responsable);
+  await boton('Agregar empleado').click();
+  await expect(registradas).toHaveCount(2);
+  await elegir(guardia);
+  await expect(boton('Agregar empleado')).toBeDisabled();
+  await opcion('Clasificación', 'Nocturna');
+  await elegir(guardia);
+  await boton('Agregar empleado').click();
+  await expect(registradas).toHaveCount(1);
+  await expect(page.getByRole('cell', { name: 'Nocturna' })).toBeVisible();
   await enlace('Reportes').click();
-  await expect(page.getByRole('cell', { name: new RegExp(guardia) })).toBeVisible();
+  await expect(page.getByRole('cell', { name: new RegExp(guardia) })).toHaveCount(2);
   await opcion('Periodo', 'Semanal');
   await boton('Consultar').click();
-  await expect(page.getByRole('cell', { name: new RegExp(guardia) })).toBeVisible();
+  await expect(page.getByRole('cell', { name: new RegExp(guardia) })).toHaveCount(2);
+  await opcion('Reporte', 'Antigüedad laboral');
+  await boton('Consultar').click();
+  await expect(page.getByRole('row').filter({ hasText: guardia })).toContainText(/años?/);
   await enlace('Usuarios y seguridad').click();
   await boton('Auditoría').click();
   await expect(page.getByRole('cell', { name: 'asistencia.registrar' }).first()).toBeVisible();

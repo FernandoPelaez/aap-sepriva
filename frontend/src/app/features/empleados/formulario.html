@@ -1,24 +1,175 @@
 <a class="volver" routerLink="/empleados">‹ Empleados</a>
-<h1>{{ id ? 'Editar expediente' : 'Registrar empleado' }}</h1>
+<div class="cabecera">
+  <h1>{{ id ? 'Editar expediente' : 'Registrar empleado' }}</h1>
+  <small><span aria-hidden="true">*</span> Campos obligatorios</small>
+</div>
+
 @if (listo()) {
-  <form class="grid" #form="ngForm" (ngSubmit)="guardar()" autocomplete="off">
-    <h2>Identificación</h2>
-    <label>Número de empleado<input name="numero" required maxlength="20" [disabled]="!!id" [(ngModel)]="numeroEmpleado"></label>
+  @if (!id) {
+    <ol class="pasos" aria-label="Progreso del alta">
+      <li
+        [class.actual]="paso() === 1"
+        [class.completo]="paso() === 2"
+        [attr.aria-current]="paso() === 1 ? 'step' : null"
+      >
+        <span>{{ paso() === 1 ? '1' : '✓' }}</span>
+        Datos personales
+      </li>
+      <li
+        [class.actual]="paso() === 2"
+        [attr.aria-current]="paso() === 2 ? 'step' : null"
+      >
+        <span>2</span>
+        Domicilio e información laboral
+      </li>
+    </ol>
+  }
+
+  <form ngNativeValidate (ngSubmit)="continuar()" autocomplete="off">
+    <fieldset
+      [hidden]="paso() !== 1"
+      [disabled]="paso() !== 1 || ocupado()"
+      aria-label="Datos personales"
+    >
+      <div class="personales">
+        @if (!id) {
+          <sp-fotografia />
+        }
+
+        <div class="campos">
+          <label>
+            <span>Número de empleado <b aria-hidden="true"></b></span>
+            <input
+              name="numero"
+              required
+              maxlength="20"
+              [disabled]="!!id"
+              [(ngModel)]="numeroEmpleado"
+            >
+          </label>
+          <label class="nombre">
+            <span>Nombre completo <b aria-hidden="true"></b></span>
+            <input
+              name="nombre"
+              required
+              maxlength="200"
+              [(ngModel)]="datos.nombreCompleto"
+            >
+          </label>
+          <label>
+            CURP
+            <input
+              name="curp"
+              maxlength="32"
+              [(ngModel)]="datos.curp"
+            >
+          </label>
+          <label>
+            RFC
+            <input
+              name="rfc"
+              maxlength="24"
+              [(ngModel)]="datos.rfc"
+            >
+          </label>
+          <label>
+            NSS
+            <input
+              name="nss"
+              inputmode="numeric"
+              maxlength="24"
+              [(ngModel)]="datos.nss"
+            >
+          </label>
+          <label>
+            Fecha de nacimiento
+            <input
+              type="date"
+              name="nacimiento"
+              [max]="hoy"
+              [(ngModel)]="datos.fechaNacimiento"
+            >
+          </label>
+          <label>
+            Teléfono
+            <input
+              type="tel"
+              name="telefono"
+              maxlength="20"
+              [(ngModel)]="datos.telefono"
+            >
+          </label>
+          <label>
+            Contacto de emergencia
+            <input
+              type="tel"
+              name="contacto"
+              maxlength="20"
+              placeholder="Teléfono"
+              [(ngModel)]="datos.contactoEmergencia"
+            >
+          </label>
+          @if (id) {
+            <label class="ancho">
+              Domicilio
+              <textarea
+                name="domicilio"
+                rows="2"
+                maxlength="500"
+                [(ngModel)]="datos.domicilio"
+              ></textarea>
+            </label>
+          }
+        </div>
+      </div>
+    </fieldset>
+
     @if (!id) {
-      <label>Fecha de ingreso<input type="date" name="ingreso" [max]="hoy" required [(ngModel)]="fechaIngreso"></label>
+      <fieldset
+        [hidden]="paso() !== 2"
+        [disabled]="paso() !== 2 || ocupado()"
+        aria-label="Domicilio e información laboral"
+      >
+        <sp-domicilio>
+          <label>
+            <span>Fecha de ingreso <b aria-hidden="true"></b></span>
+            <input
+              type="date"
+              name="ingreso"
+              [max]="hoy"
+              required
+              [(ngModel)]="fechaIngreso"
+            >
+          </label>
+        </sp-domicilio>
+      </fieldset>
     }
-    <label class="ancho">Nombre completo<input name="nombre" required maxlength="200" [(ngModel)]="datos.nombreCompleto"></label>
-    <label>CURP<input name="curp" maxlength="32" [(ngModel)]="datos.curp"></label>
-    <label>RFC<input name="rfc" maxlength="24" [(ngModel)]="datos.rfc"></label>
-    <label>Número de Seguro Social<input name="nss" inputmode="numeric" maxlength="24" [(ngModel)]="datos.nss"></label>
-    <label>Fecha de nacimiento<input type="date" name="nacimiento" [max]="hoy" [(ngModel)]="datos.fechaNacimiento"></label>
-    <h2>Contacto</h2>
-    <label class="ancho">Domicilio<input name="domicilio" maxlength="500" [(ngModel)]="datos.domicilio"></label>
-    <label>Teléfono del trabajador<input type="tel" name="telefono" maxlength="20" [(ngModel)]="datos.telefono"></label>
-    <label>Teléfono de emergencia<input type="tel" name="contacto" maxlength="20" [(ngModel)]="datos.contactoEmergencia"></label>
+
     <div class="acciones">
-      <button [disabled]="form.invalid || ocupado()">Guardar</button>
-      <a class="boton cancelar" [routerLink]="id ? '/expedientes/' + id : '/empleados'">Cancelar</a>
+      <a class="boton cancelar" [routerLink]="ocupado() ? null : destino">Cancelar</a>
+      @if (paso() === 2) {
+        <button
+          type="button"
+          class="secundario"
+          [disabled]="ocupado()"
+          (click)="cambiarPaso(1)"
+        >
+          Anterior
+        </button>
+      }
+      <button
+        type="submit"
+        [disabled]="ocupado() || foto()?.procesando() || domicilio()?.consultando()"
+      >
+        @if (id) {
+          Guardar
+        } @else if (paso() === 1) {
+          Siguiente
+          <sp-icono nombre="siguiente" />
+        } @else {
+          Dar de alta
+        }
+      </button>
     </div>
   </form>
 }

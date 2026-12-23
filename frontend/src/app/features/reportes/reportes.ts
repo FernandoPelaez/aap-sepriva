@@ -13,7 +13,7 @@ interface Laboral {
   estado: string;
   fecha: string | null;
   baja: string | null;
-  antiguedadDias: number | null;
+  antiguedad: string | null;
 }
 
 @Component({

@@ -1,5 +1,6 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { Api } from '@core/services/api';
+import { prepararImagen } from '@shared/utilities/imagen';
 
 @Component({ selector: 'sp-imagen', templateUrl: './imagen.html', styleUrl: './imagen.scss' })
 export class Imagen {
@@ -16,16 +17,7 @@ export class Imagen {
     if (!archivo) return;
     this.ocupado.set(true);
     try {
-      if (!['image/jpeg', 'image/png'].includes(archivo.type) || archivo.size > 5_242_880) throw new Error();
-      const origen = await createImageBitmap(archivo);
-      const escala = Math.min(1, 512 / Math.max(origen.width, origen.height));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(origen.width * escala));
-      canvas.height = Math.max(1, Math.round(origen.height * escala));
-      canvas.getContext('2d')!.drawImage(origen, 0, 0, canvas.width, canvas.height);
-      origen.close();
-      const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
-      if (!blob) throw new Error();
+      const blob = await prepararImagen(archivo);
       if (await this.api.put('imagenes/' + this.ruta(), blob)) {
         this.version.set(Date.now());
         this.api.avisos.mostrar('Imagen guardada.');

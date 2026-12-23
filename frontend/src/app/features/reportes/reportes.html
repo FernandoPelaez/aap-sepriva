@@ -41,7 +41,9 @@
         <tr><td>{{ e.numeroEmpleado }}</td><td>{{ e.nombreCompleto }}</td>
           <td><span class="estado" [class]="['Inactivo','Baja'].includes(e.estado) ? 'rojo' : 'verde'">{{ e.estado }}</span></td>
           <td>{{ fecha(e.fecha) }}</td><td>{{ fecha(e.baja) }}</td>
-          @if (tipo === 'antiguedad') { <td>{{ e.antiguedadDias === null ? '—' : e.antiguedadDias + ' días' }}</td> }
+          @if (tipo === 'antiguedad') {
+            <td>{{ e.antiguedad ?? '—' }}</td>
+          }
         </tr>
       } @empty { <tr><td class="vacio" colspan="6">Sin registros.</td></tr> }
     </tbody>

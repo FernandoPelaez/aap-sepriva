@@ -50,7 +50,8 @@ $env:Inicial__Nombre = 'Pruebas de interfaz'
 $env:Inicial__Correo = 'pruebas@example.invalid'
 $env:Inicial__Rol = 'Pruebas de navegador'
 $env:Inicial__Clave = Read-Host 'Contraseña desechable para la prueba' -MaskInput
-$env:Inicial__Permisos = 'inicio.consultar,empleados.listar,expedientes.consultar,empleados.alta,empleados.baja,empleados.reingreso,servicios.gestionar,supervisores.gestionar,asistencias.registrar,asistencias.consultar,reportes.consultar,auditoria.consultar'
+$env:Inicial__Permisos = 'inicio.consultar,empleados.listar,expedientes.consultar,expedientes.editar,empleados.alta,empleados.baja,empleados.reingreso,servicios.gestionar,supervisores.gestionar,asistencias.registrar,asistencias.consultar,reportes.consultar,auditoria.consultar'
+$env:Archivos__Directorio = Join-Path $env:LOCALAPPDATA ('Sepriva\Pruebas\' + $cs['Database'])
 Set-Location .\backend
 dotnet run --project .\src\Sepriva.Api --no-launch-profile -c Release --no-build -- inicializar
 Remove-Item Env:Inicial__Clave
@@ -81,25 +82,24 @@ try {
 
 Si ya dispones de un Chromium compatible, indica en `CHROMIUM_PATH` la ruta absoluta al ejecutable en lugar de instalarlo. No se necesita un navegador en el servidor de producción.
 
-## 3. Evidencia en la nube
+## 3. Evidencia de la actualización en la nube
 
 | Comprobación | Resultado observado |
 | --- | --- |
-| Archivo SQL consolidado y ZIP | 2 instalaciones separadas en PostgreSQL 17.12 con btree_gist 1.7. DDL equivalente y pruebas originales completadas en ambas. |
-| Modelos C# originales | Compilación independiente sin advertencias y cotejo de 93 propiedades con el esquema y sus vistas. |
+| Instalador SQL | Bases de pruebas nuevas en PostgreSQL 17.12 con btree_gist 1.7. Se comprobó la aceptación de Ñ y el rechazo de caracteres inválidos en el RFC. |
 | Compilación .NET 10 Release | 6 proyectos, analizadores del SDK habilitados, 0 errores y 0 advertencias de compilación. |
-| xUnit | 6 casos unitarios y 1 recorrido integral con servidor de pruebas y PostgreSQL. |
-| Angular | Comprobación estricta de plantillas y tipos, compilación de producción y 6 pruebas Vitest en 2 archivos. |
-| Navegador | 1 recorrido Playwright con Chromium 158, Angular, API Release y PostgreSQL. Se revisaron vistas de escritorio y móvil. |
+| xUnit | 22 casos unitarios y 6 de integración, incluido el recorrido con ASP.NET Core y PostgreSQL. El contrato HTTP de Postali se prueba con respuestas simuladas. |
+| Angular | Comprobación estricta de plantillas y tipos, compilación de producción y 10 pruebas Vitest en 3 archivos. |
+| Navegador | 1 recorrido Playwright con Chromium 156, Angular, API Release y PostgreSQL. Comprobaciones adicionales del catálogo local y de ambos pasos entre 320 y 1366 píxeles. |
 | Dependencias | npm audit y NuGet con transitivas no informaron vulnerabilidades conocidas en las fuentes consultadas durante la revisión. |
 | AWS | Se verificó la respuesta 503 sin configuración. No se solicitó, generó ni descargó un respaldo real. |
 
 La prueba integral comprueba creación, edición, código con ceros, alta fallida con reversión, baja, reingreso, reinicio de antigüedad, historial, supervisor, activación de servicios, asistencia concurrente, corrección, reportes, auditoría, protección CSRF, permisos retirados en una sesión, desactivación de cuenta, cierre y rechazo de la cookie anterior. Se solicitó también el documento OpenAPI.
 
-El navegador cubre acceso, dos altas ficticias, baja, reingreso, servicio temporal, vinculación de supervisor, registro automático por selección, consulta diaria y semanal, auditoría, inicio, menú móvil y salida. La prueba produce datos ficticios en la base dedicada.
+El navegador cubre acceso, dos altas ficticias, fotografía sintética, navegación entre pasos, baja, reingreso, servicio temporal, supervisor, dos empleados en la misma lista, rechazo de duplicados, clasificación nocturna, consultas diaria y semanal, antigüedad, auditoría, inicio, menú móvil y salida. Se simulan dos respuestas postales en Playwright para probar el selector y la captura manual sin depender de internet. La consulta con datos reales de SEPOMEX se verificó por separado con el catálogo local.
 
 ## 4. Límites de la verificación
 
-La ejecución se realizó en Linux, sin acceso al equipo Windows del usuario. Se usaron un SDK y PostgreSQL temporales, ejecución de MSBuild en un único nodo y un binario independiente de Chromium por indisponibilidad de la descarga del navegador de Playwright en este entorno. El ejecutor de xUnit notificó que usaría un directorio temporal privado para sus resultados. No se adjuntan binarios, registros, capturas ni directorios generados.
+La ejecución se realizó en Linux con el SDK 10.0.405, PostgreSQL aislado y Chromium del sistema. El ejecutor de xUnit usó un directorio temporal privado para sus resultados. El proxy de la nube bloqueó el acceso directo a Postali. No se adjuntan binarios, registros, capturas ni directorios generados.
 
 No se ha probado la carga definitiva, la ejecución en Windows, la provisión de AWS, una restauración real, el rendimiento bajo carga sostenida ni una auditoría de seguridad externa. La interacción manual con todos los campos de perfiles, imágenes y administración no está cubierta por el recorrido de navegador. Antes de usar datos reales se deben revisar esos flujos, la retención y la disponibilidad de respaldos.

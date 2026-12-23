@@ -8,14 +8,19 @@
       type="date"
       [(ngModel)]="dia"
       [max]="hoy"
-      (change)="cargar()"
+      [disabled]="ocupado()"
+      (ngModelChange)="cambiarFiltros()"
       required
     >
   </label>
 
   <label>
     Supervisor
-    <select [(ngModel)]="supervisorId" (change)="cargar()">
+    <select
+      [(ngModel)]="supervisorId"
+      [disabled]="ocupado()"
+      (ngModelChange)="cambiarFiltros()"
+    >
       <option [ngValue]="null">Todos</option>
 
       @for (s of supervisores(); track s.id) {
@@ -28,7 +33,11 @@
 
   <label>
     Clasificación
-    <select [(ngModel)]="jornada" (change)="cargar()">
+    <select
+      [(ngModel)]="jornada"
+      [disabled]="ocupado()"
+      (ngModelChange)="cambiarFiltros()"
+    >
       <option value="">Ambas</option>
       <option value="diurna">Diurna</option>
       <option value="nocturna">Nocturna</option>
@@ -37,7 +46,11 @@
 
   <label>
     Servicio
-    <select [(ngModel)]="servicioId" (change)="cargar()">
+    <select
+      [(ngModel)]="servicioId"
+      [disabled]="ocupado()"
+      (ngModelChange)="cambiarFiltros()"
+    >
       <option [ngValue]="null">Todos</option>
 
       @for (s of servicios(); track s.id) {
@@ -67,7 +80,7 @@
       <h2>Registrar asistencia</h2>
       <p>
         {{ disponible
-          ? 'Al seleccionar un empleado se registrará su asistencia.'
+          ? 'Busca y agrega a cada empleado que trabajó en este servicio.'
           : 'Elige una fecha, un supervisor activo, la clasificación y un servicio activo.'
         }}
       </p>
@@ -76,11 +89,33 @@
     <!-- Selección del empleado -->
     @if (disponible) {
       <div class="filtros">
-        <sp-buscador
-          [dia]="dia"
-          [bloqueado]="ocupado()"
-          (elegir)="seleccionar($event)"
-        />
+        @if (persona && !original) {
+          <div class="empleado" aria-live="polite">
+            <strong>{{ persona.numeroEmpleado }} · {{ persona.nombreCompleto }}</strong>
+            @if (duplicada) {
+              <p>La asistencia ya está registrada en este servicio.</p>
+            }
+            <button class="plano" [disabled]="ocupado()" (click)="persona = null">
+              Cambiar empleado
+            </button>
+          </div>
+        } @else {
+          <sp-buscador
+            [dia]="dia"
+            [bloqueado]="ocupado()"
+            (elegir)="persona = $event"
+          />
+        }
+
+        @if (!original) {
+          <button
+            [disabled]="!persona || duplicada || ocupado()"
+            (click)="registrar()"
+          >
+            <sp-icono nombre="mas" />
+            Agregar empleado
+          </button>
+        }
       </div>
     }
 
@@ -101,12 +136,12 @@
 
         <button
           [disabled]="!motivo || !disponible || ocupado()"
-          (click)="registrar(persona)"
+          (click)="registrar()"
         >
           Guardar corrección
         </button>
 
-        <button class="cancelar" (click)="cancelar()">
+        <button class="cancelar" [disabled]="ocupado()" (click)="cancelar()">
           Cancelar
         </button>
       </div>
@@ -120,7 +155,7 @@
 
   <sp-lista-asistencia
     [datos]="p"
-    [editable]="permite('asistencias.corregir') && !original"
+    [editable]="permite('asistencias.corregir') && !original && !ocupado()"
     (corregir)="corregir($event)"
     (pagina)="cargar($event)"
   />

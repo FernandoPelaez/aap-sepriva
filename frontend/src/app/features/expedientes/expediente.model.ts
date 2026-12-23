@@ -23,7 +23,7 @@ export interface Detalle {
   datos: Datos;
   tieneFoto: boolean;
   activo: boolean;
-  antiguedadDias: number | null;
+  antiguedad: string | null;
   fechaIngresoOriginal: string | null;
   fechaReingreso: string | null;
   historial: Periodo[];

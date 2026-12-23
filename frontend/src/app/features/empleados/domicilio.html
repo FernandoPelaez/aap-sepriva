@@ -1,0 +1,117 @@
+<div class="ubicacion">
+  <label>
+    Código postal
+    <input
+      name="codigoPostal"
+      inputmode="numeric"
+      maxlength="5"
+      pattern="[0-9]{5}"
+      placeholder="5 dígitos"
+      [ngModel]="codigo"
+      (ngModelChange)="buscar($event)"
+    >
+  </label>
+  <label>
+    Estado
+    <input
+      name="estado"
+      maxlength="80"
+      [(ngModel)]="estado"
+      [readonly]="!!colonias().length || consultando()"
+    >
+  </label>
+  <label>
+    Municipio
+    <input
+      name="municipio"
+      maxlength="100"
+      [(ngModel)]="municipio"
+      [readonly]="!!colonias().length || consultando()"
+    >
+  </label>
+  <label>
+    Ciudad
+    <input
+      name="ciudad"
+      maxlength="100"
+      [(ngModel)]="ciudad"
+      [readonly]="consultando()"
+    >
+  </label>
+</div>
+
+<div class="consulta" aria-live="polite">
+  @if (consultando()) {
+    <span>Buscando colonias…</span>
+  } @else if (colonias().length) {
+    <span>{{ colonias().length === 1 ? '1 colonia' : colonias().length + ' colonias' }} en el catálogo de SEPOMEX.</span>
+  } @else {
+    <span>{{ mensaje() || 'El código postal permite completar la ubicación.' }}</span>
+  }
+  @if (consultando() || colonias().length) {
+    <button class="plano" type="button" (click)="manual()">Capturar manualmente</button>
+  }
+</div>
+
+<div class="direccion">
+  <label>
+    Colonia
+    @if (colonias().length) {
+      <select
+        name="colonia"
+        required
+        [ngModel]="seleccion ?? ''"
+        (ngModelChange)="elegir($event)"
+      >
+        <option value="" disabled>Selecciona la colonia</option>
+        @for (opcion of colonias(); track opcion) {
+          <option [ngValue]="opcion">
+            {{ opcion.nombre }}{{ municipio === opcion.municipio ? '' : ' · ' + opcion.municipio }}
+          </option>
+        }
+      </select>
+    } @else {
+      <input
+        name="colonia"
+        maxlength="120"
+        [(ngModel)]="colonia"
+        [readonly]="consultando()"
+      >
+    }
+  </label>
+  <label>
+    Calle
+    <input
+      name="calle"
+      maxlength="150"
+      [(ngModel)]="calle"
+    >
+  </label>
+  <label>
+    Número exterior
+    <input
+      name="exterior"
+      maxlength="20"
+      [(ngModel)]="exterior"
+    >
+  </label>
+  <label>
+    Número interior
+    <input
+      name="interior"
+      maxlength="20"
+      [(ngModel)]="interior"
+    >
+  </label>
+</div>
+<div class="detalle">
+  <label>
+    Entre calles
+    <input
+      name="entreCalles"
+      maxlength="180"
+      [(ngModel)]="entreCalles"
+    >
+  </label>
+  <ng-content />
+</div>

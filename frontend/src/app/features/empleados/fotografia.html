@@ -1,0 +1,37 @@
+<div class="retrato">
+  @if (vista()) {
+    <img [src]="vista()" alt="Vista previa de la fotografía">
+  } @else {
+    <svg viewBox="0 0 100 106" aria-hidden="true">
+      <circle cx="50" cy="37" r="19" />
+      <path d="M16 96v-8c0-17 14-26 34-26s34 9 34 26v8" />
+      <path class="marco" d="M6 21V6h15M79 6h15v15M94 85v15H79M21 100H6V85" />
+    </svg>
+  }
+</div>
+@if (permitida) {
+  <input
+    #archivo
+    type="file"
+    hidden
+    accept="image/jpeg,image/png"
+    aria-label="Fotografía"
+    (change)="seleccionar(archivo)"
+  >
+  <button
+    type="button"
+    class="plano"
+    [disabled]="procesando()"
+    (click)="archivo.click()"
+  >
+    {{ vista() ? 'Cambiar fotografía' : 'Subir fotografía' }}
+  </button>
+  @if (vista()) {
+    <button type="button" class="plano quitar" (click)="quitar()">Quitar</button>
+  } @else {
+    <small>JPG o PNG, hasta 5 MB</small>
+  }
+} @else {
+  <strong>Fotografía</strong>
+  <small>Se requiere permiso de edición.</small>
+}

@@ -3,13 +3,14 @@ import { FormsModule } from '@angular/forms';
 import { Sesion } from '@core/auth/sesion';
 import { Api } from '@core/services/api';
 import { Buscador } from '@shared/components/buscador/buscador';
+import { Icono } from '@shared/components/icono/icono';
 import { ListaAsistencia } from '@shared/components/lista-asistencia/lista-asistencia';
 import { Pagina, Persona, Presencia, Servicio, Supervisor } from '@shared/models/comunes';
 import { hoy } from '@shared/utilities/fechas';
 
 @Component({
   selector: 'sp-asistencias',
-  imports: [FormsModule, Buscador, ListaAsistencia],
+  imports: [FormsModule, Buscador, Icono, ListaAsistencia],
   templateUrl: './asistencias.html',
   styleUrl: './asistencias.scss'
 })
@@ -33,7 +34,7 @@ export class Asistencias {
   supervisorId: number | null = null;
   servicioId: number | null = null;
 
-  // Estado de corrección
+  // Selección pendiente de confirmación o corrección
   original: Presencia | null = null;
   persona: Persona | null = null;
   motivo = '';
@@ -59,10 +60,28 @@ export class Asistencias {
     return (
       !!this.dia &&
       this.dia <= this.hoy &&
-      !!this.jornada &&
+      (this.jornada === 'diurna' || this.jornada === 'nocturna') &&
       this.servicios().some(s => s.id === this.servicioId && s.activo) &&
       this.supervisores().some(s => s.id === this.supervisorId && s.activo)
     );
+  }
+
+  get duplicada() {
+    return !this.original && this.pagina()?.items.some(item =>
+      item.empleadoId === this.persona?.id &&
+      item.fecha === this.dia &&
+      item.supervisorId === this.supervisorId &&
+      item.jornada === this.jornada &&
+      item.servicioId === this.servicioId
+    );
+  }
+
+  cambiarFiltros() {
+    if (!this.original) {
+      this.persona = null;
+    }
+
+    void this.cargar();
   }
 
   // Consulta las asistencias según los filtros seleccionados
@@ -116,18 +135,17 @@ export class Asistencias {
     void this.cargar();
   }
 
-  // Gestiona la selección del empleado
-  seleccionar(persona: Persona) {
-    if (this.original) {
-      this.persona = persona;
-    } else {
-      void this.registrar(persona);
-    }
-  }
-
   // Registra una asistencia nueva o corrige una existente
-  async registrar(persona: Persona) {
-    if (this.ocupado() || !this.disponible) {
+  async registrar() {
+    if (this.ocupado() || !this.disponible || !this.persona || this.duplicada) {
+      return;
+    }
+
+    const autorizado = this.original
+      ? !!this.motivo && this.permite('asistencias.corregir')
+      : this.permite('asistencias.registrar');
+
+    if (!autorizado) {
       return;
     }
 
@@ -138,7 +156,7 @@ export class Asistencias {
       jornada: this.jornada,
       supervisorId: this.supervisorId,
       servicioId: this.servicioId,
-      empleadoId: persona.id
+      empleadoId: this.persona.id
     };
 
     const id = this.original

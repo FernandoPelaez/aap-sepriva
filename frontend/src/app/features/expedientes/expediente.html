@@ -39,7 +39,10 @@
       <div class="ancho"><dt>Domicilio</dt><dd>{{ e.datos.domicilio || '—' }}</dd></div>
       <div><dt>Ingreso original</dt><dd>{{ fecha(e.fechaIngresoOriginal) }}</dd></div>
       <div><dt>Último reingreso</dt><dd>{{ fecha(e.fechaReingreso) }}</dd></div>
-      <div><dt>Antigüedad administrativa</dt><dd>{{ e.antiguedadDias === null ? '—' : e.antiguedadDias + ' días' }}</dd></div>
+      <div>
+        <dt>Antigüedad laboral</dt>
+        <dd>{{ e.antiguedad ?? '—' }}</dd>
+      </div>
     </dl>
   </div>
   <h2>Historial laboral</h2>

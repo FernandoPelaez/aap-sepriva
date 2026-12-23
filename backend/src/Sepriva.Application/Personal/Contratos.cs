@@ -18,4 +18,7 @@ public record FilaEmpleado(long Id, string NumeroEmpleado, string NombreCompleto
     DateOnly? FechaIngresoActual, int? AntiguedadDias);
 public record Periodo(long Id, TipoIngreso TipoIngreso, DateOnly FechaIngreso, DateOnly? FechaBaja, string? MotivoBaja);
 public record Expediente(long Id, string NumeroEmpleado, DatosPersonales Datos, bool TieneFoto,
-    bool Activo, int? AntiguedadDias, DateOnly? FechaIngresoOriginal, DateOnly? FechaReingreso, List<Periodo> Historial);
+    bool Activo, int? AntiguedadDias, DateOnly? FechaIngresoOriginal, DateOnly? FechaReingreso, List<Periodo> Historial)
+{
+    public string? Antiguedad => AntiguedadLaboral.Describir(Historial.FirstOrDefault()?.FechaIngreso, AntiguedadDias);
+}

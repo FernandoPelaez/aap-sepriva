@@ -4,6 +4,8 @@ Sistema web para expedientes, movimientos laborales, servicios y listas de asist
 
 **Estado de la entrega.** Compilación y flujo integrado verificados en la nube con datos ficticios. La importación definitiva, las reglas operativas señaladas en [la revisión](docs/validacion-lista.md), la [matriz propuesta](docs/seguridad.md) y el despliegue requieren confirmación. Los respaldos permanecen sin conexión a AWS.
 
+Si ya utilizas Sepriva, sigue la [guía de actualización y consulta postal](docs/actualizacion.md). Conserva la base, las cuentas y el directorio de imágenes existentes.
+
 ## 1. Preparación en Windows
 
 Descomprime el ZIP en `C:\proyecto`. La carpeta que contiene este README debe quedar en `C:\proyecto\app-sepriva`. Usa PowerShell 7.1 o posterior con el SDK .NET 10, Node.js 24.15 o posterior de la rama 24, npm 11, PostgreSQL 17 y las herramientas `psql`, `createdb` y `createuser` en PATH. La instalación necesita la extensión `btree_gist`. No hace falta instalar Angular CLI globalmente.
@@ -101,10 +103,10 @@ Abre [Sepriva Gestión](http://127.0.0.1:4200/acceso). Angular envía las solici
 ## 6. Operación inicial
 
 1. En **Usuarios y seguridad**, una cuenta autorizada crea roles, selecciona permisos y asigna cada cuenta a un solo rol. Cada usuario puede editar sus datos en **Mi cuenta**.
-2. En **Empleados**, busca por número o nombre antes de registrar un alta. Al guardar se abre el expediente. Puedes completar los datos y la fotografía. Los datos ausentes permanecen sin valor.
+2. En **Empleados**, busca por número o nombre antes de registrar un alta. Captura los datos personales y, con permiso de edición, la foto. Pulsa **Siguiente**, completa domicilio y fecha de ingreso, y confirma con **Dar de alta**. Puedes volver con **Anterior** sin perder lo capturado.
 3. Para una baja o un reingreso, abre el expediente existente. El historial se conserva. La antigüedad se calcula desde el último periodo.
 4. En **Configuración**, registra los servicios y vincula a los dos supervisores con sus expedientes una vez confirmados. Solo se requiere seleccionar al empleado una vez.
-5. En **Asistencias**, selecciona fecha, supervisor, clasificación y servicio. Busca al empleado y selecciónalo para registrar la asistencia. Usa **Corregir** para cambiar una referencia con un motivo y dejar evidencia.
+5. En **Asistencias**, elige fecha, supervisor, clasificación y servicio. Selecciona un empleado y confirma con **Agregar empleado**. Repite para cada empleado del servicio. Usa **Corregir** para cambiar una referencia con un motivo y dejar evidencia.
 6. En **Reportes**, elige el tipo y los filtros. La semana se calcula de lunes a domingo. El intervalo personalizado admite otros cortes.
 
 ## 7. Verificación y despliegue

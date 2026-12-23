@@ -9,7 +9,7 @@ CREATE TABLE sepriva.empleados (
     numero_empleado varchar(20) NOT NULL UNIQUE CHECK (btrim(numero_empleado) <> ''),
     nombre_completo varchar(200) NOT NULL CHECK (btrim(nombre_completo) <> ''),
     curp varchar(18) UNIQUE CHECK (curp ~ '^[A-Z0-9]{18}$'),
-    rfc varchar(13) UNIQUE CHECK (rfc ~ '^[A-ZÑ&]{4}[0-9]{6}[A-Z0-9]{3}$'),
+    rfc varchar(13) UNIQUE CHECK (rfc ~ U&'^[A-Z\00D1&]{4}[0-9]{6}[A-Z0-9]{3}$'),
     nss varchar(11) UNIQUE CHECK (nss ~ '^[0-9]{11}$'),
     fotografia text,
     fecha_nacimiento date,

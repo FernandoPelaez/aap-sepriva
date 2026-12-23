@@ -15,8 +15,14 @@ DECLARE
     registro bigint;
     registro_invalido bigint;
 BEGIN
-    INSERT INTO sepriva.empleados (numero_empleado, nombre_completo)
-    VALUES ('TEST-001', 'Empleado ficticio') RETURNING id INTO empleado;
+    INSERT INTO sepriva.empleados (numero_empleado, nombre_completo, rfc)
+    VALUES ('TEST-001', 'Empleado ficticio', U&'X\00D1XX000101ZZZ') RETURNING id INTO empleado;
+
+    BEGIN
+        UPDATE sepriva.empleados SET rfc = 'X!XX000101ZZZ' WHERE id = empleado;
+        RAISE EXCEPTION 'Se aceptó un RFC con un símbolo inválido';
+    EXCEPTION WHEN check_violation THEN NULL;
+    END;
 
     INSERT INTO sepriva.empleados (numero_empleado, nombre_completo)
     VALUES ('TEST-002', 'Supervisor ficticio') RETURNING id INTO supervisor_empleado;

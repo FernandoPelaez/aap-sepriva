@@ -33,6 +33,7 @@ public class ReglasTests
     [Theory]
     [InlineData("00-00-00-0000-0", "NSS", "00000000000")]
     [InlineData("test-000101-zzz", "RFC", "TEST000101ZZZ")]
+    [InlineData("xñxx-000101-zzz", "RFC", "XÑXX000101ZZZ")]
     [InlineData(null, "CURP", null)]
     public void NormalizarSinConvertirANumero(string? valor, string tipo, string? esperado) =>
         Assert.Equal(esperado, Texto.Identificador(valor, tipo));
