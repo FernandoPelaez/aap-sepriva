@@ -1,3 +1,4 @@
+import { Actualizar } from '@shared/components/actualizar/actualizar';
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { Sesion } from '@core/auth/sesion';
@@ -11,7 +12,7 @@ interface Respaldo {
 
 @Component({
   selector: 'sp-respaldos',
-  imports: [DatePipe],
+  imports: [Actualizar, DatePipe],
   templateUrl: './respaldos.html'
 })
 export class Respaldos {
@@ -25,6 +26,8 @@ export class Respaldos {
       void this.consultar();
     }
   }
+
+  actualizar = () => this.consultar();
 
   async consultar() {
     this.ocupado.set(true);

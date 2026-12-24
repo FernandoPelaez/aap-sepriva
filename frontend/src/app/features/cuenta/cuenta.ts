@@ -1,9 +1,10 @@
+import { Visor } from '@shared/components/visor/visor';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Sesion } from '@core/auth/sesion';
 import { Api } from '@core/services/api';
 
-@Component({ selector: 'sp-cuenta', imports: [FormsModule], templateUrl: './cuenta.html' })
+@Component({ selector: 'sp-cuenta', imports: [Visor, FormsModule], templateUrl: './cuenta.html' })
 export class Cuenta {
   private readonly api = inject(Api);
   private readonly sesion = inject(Sesion);

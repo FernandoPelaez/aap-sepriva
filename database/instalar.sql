@@ -5,4 +5,5 @@ BEGIN;
 \ir 002_integridad.sql
 \ir 003_consultas.sql
 \ir 004_datos_iniciales.sql
+\ir modulos/comunicacion.sql
 COMMIT;

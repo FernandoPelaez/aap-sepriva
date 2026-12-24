@@ -6,7 +6,11 @@ public sealed class ConsultaAsistencias(IStore db, Reloj reloj, IActor actor)
 {
     public Task<Page<Presencia>> Listar(DateOnly desde, DateOnly hasta, long? empleadoId,
         long? servicioId, long? supervisorId, JornadaAsistencia? jornada, string? buscar, int pagina,
-        EstadoAsistencia estado)
+        EstadoAsistencia estado) =>
+        Paginar(Filtrar(desde, hasta, empleadoId, servicioId, supervisorId, jornada, buscar, estado), pagina);
+
+    internal IQueryable<AsistenciaDetalle> Filtrar(DateOnly desde, DateOnly hasta, long? empleadoId,
+        long? servicioId, long? supervisorId, JornadaAsistencia? jornada, string? buscar, EstadoAsistencia estado)
     {
         if (estado == EstadoAsistencia.Falta && !actor.Allows(Accesos.VerAsistencias))
             throw new ReglaException("Se necesita permiso para consultar asistencias.", 403);
@@ -24,7 +28,7 @@ public sealed class ConsultaAsistencias(IStore db, Reloj reloj, IActor actor)
         var filtro = Texto.Buscar(buscar);
         if (filtro.Length > 0)
             q = q.Where(a => a.Empleado.ToLower().Contains(filtro) || a.NumeroEmpleado.ToLower().Contains(filtro));
-        return Paginar(q, pagina);
+        return q;
     }
 
     // Una sola cabecera, sin el corte de 25 filas de la consulta general.

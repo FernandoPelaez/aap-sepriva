@@ -15,6 +15,7 @@ public sealed class FlujoTests
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/openapi/v1.json")).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/api/codigos-postales/01A00")).StatusCode);
         await Personal(client, hoy);
+        await Comunicacion.Verificar(app, client, hoy);
         await Seguridad(app, client);
         var eventos = await Get(client, "auditoria");
         Assert.True(eventos.GetProperty("total").GetInt32() >= 15);
@@ -159,6 +160,9 @@ public sealed class FlujoTests
         Assert.Equal(HttpStatusCode.Forbidden, (await consulta.GetAsync("/api/empleados/1")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await consulta.GetAsync("/api/empleados/1/pdf")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await consulta.GetAsync("/api/codigos-postales/01030")).StatusCode);
+        foreach (var ruta in new[] { "whatsapp/conversaciones", "whatsapp/avisos", "whatsapp/configuracion",
+            "whatsapp/archivos/1", "asistencias/pdf", "whatsapp/tiempo-real" })
+            Assert.Equal(HttpStatusCode.Forbidden, (await consulta.GetAsync("/api/" + ruta)).StatusCode);
         await Faltas.VerificarPermisos(client, consulta, rolId);
         var quitar = await client.PutAsJsonAsync($"/api/roles/{rolId}",
             new { nombre = "Prueba limitada", permisos = Array.Empty<string>() });

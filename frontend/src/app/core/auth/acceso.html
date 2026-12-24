@@ -1,46 +1,27 @@
-<!-- Encabezado institucional -->
-<header>
-  <div class="marca">
-    <img src="assets/emblema.svg" alt="">
-    Sepriva <small>Gestión</small>
-  </div>
-</header>
-
 <main>
-  <!-- Formulario de autenticación -->
-  <form #form="ngForm" (ngSubmit)="enviar()">
-    <h1>Iniciar sesión</h1>
-    <p>Accede con tu cuenta de Sepriva.</p>
-
-    <label>
-      Nombre de usuario
-      <input
-        name="usuario"
-        autocomplete="username"
-        required
-        maxlength="50"
-        [(ngModel)]="nombre"
-      >
-    </label>
-
-    <label>
-      Contraseña
-      <input
-        name="clave"
-        type="password"
-        autocomplete="current-password"
-        required
-        maxlength="128"
-        [(ngModel)]="clave"
-      >
-    </label>
-
-    <!-- Envío y estado de autenticación -->
-    <button
-      type="submit"
-      [disabled]="form.invalid || enviando()"
-    >
-      {{ enviando() ? 'Ingresando…' : 'Iniciar sesión' }}
-    </button>
-  </form>
+  <div class="acceso">
+    <section aria-label="Sepriva">
+      <img src="assets/emblema.svg" alt="" width="98" height="112">
+      <strong>Sepriva</strong>
+      <span>Seguridad privada</span>
+    </section>
+    <form #form="ngForm" (ngSubmit)="enviar()" novalidate>
+      <h1>Iniciar sesión</h1>
+      <label>Usuario
+        <input name="usuario" autocomplete="username" required maxlength="50" [(ngModel)]="nombre" #usuario="ngModel">
+      </label>
+      @if (usuario.touched && !nombre.trim()) { <p class="rojo">Escribe tu usuario.</p> }
+      <div class="campo-clave">
+        <label>Contraseña
+          <input #campo name="clave" type="password" required autocomplete="current-password"
+            maxlength="128" [(ngModel)]="clave" #password="ngModel">
+        </label>
+        <sp-visor [campo]="campo" />
+      </div>
+      @if (password.touched && !clave && !enviando()) { <p class="rojo">Escribe tu contraseña.</p> }
+      <button [disabled]="form.invalid || !nombre.trim() || enviando()">
+        {{ enviando() ? 'Ingresando…' : 'Iniciar sesión' }}
+      </button>
+    </form>
+  </div>
 </main>

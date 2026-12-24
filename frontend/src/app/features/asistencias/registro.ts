@@ -6,13 +6,15 @@ import { Api } from '@core/services/api';
 import { Icono } from '@shared/components/icono/icono';
 import { Servicio, Supervisor } from '@shared/models/comunes';
 import { hoy } from '@shared/utilities/fechas';
+import { Menu } from '@shared/components/menu/menu';
+import { NuevoServicio } from './nuevo-servicio';
 import { ListaCaptura } from './lista-captura';
 import { MemoriaAsistencias } from './memoria-asistencias';
 import { SeccionServicio } from './seccion-servicio';
 
 @Component({
   selector: 'sp-registro',
-  imports: [FormsModule, RouterLink, Icono, SeccionServicio],
+  imports: [Menu, FormsModule, RouterLink, Icono, SeccionServicio, NuevoServicio],
   providers: [ListaCaptura],
   templateUrl: './registro.html',
   styleUrl: './registro.scss'
@@ -31,13 +33,16 @@ export class Registro {
   readonly cargando = signal(false);
   readonly error = signal(false);
   readonly selector = signal(false);
+  readonly nuevo = signal(false);
   readonly busqueda = signal('');
   readonly activos = computed(() => this.servicios().filter(s => s.activo));
-  readonly opciones = computed(() => {
+  readonly disponibles = computed(() => {
     const incluidos = new Set(this.lista.grupos().map(g => g.servicio.id));
+    return this.activos().filter(s => !incluidos.has(s.id));
+  });
+  readonly opciones = computed(() => {
     const termino = this.busqueda().trim().toLowerCase();
-    return this.activos().filter(s => !incluidos.has(s.id) &&
-      (s.clave + ' ' + s.nombre).toLowerCase().includes(termino));
+    return this.disponibles().filter(s => (s.clave + ' ' + s.nombre).toLowerCase().includes(termino));
   });
 
   constructor() {
@@ -86,6 +91,13 @@ export class Registro {
     }
     this.memoria.volverA(jornada, fecha);
     void this.lista.recuperar({ fecha, supervisorId, jornada }, this.servicios());
+  }
+
+  alta(servicio: Servicio) {
+    this.nuevo.set(false);
+    this.servicios.update(lista => [...lista, servicio]);
+    this.agregar(servicio);
+    this.api.avisos.mostrar('Servicio registrado y agregado a la lista.');
   }
 
   alternar() {

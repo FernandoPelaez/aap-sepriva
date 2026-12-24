@@ -1,0 +1,16 @@
+:host { display: block; padding: 12px 16px; border-top: 1px solid var(--borde); max-height: 36dvh; overflow: auto; }
+.barra, .revision, label { display: flex; align-items: center; gap: 10px; }
+.barra { justify-content: space-between; }
+.plano { min-width: 40px; min-height: 42px; }
+.quitar, small { color: var(--rojo); }
+textarea { resize: vertical; max-height: 120px; field-sizing: content; }
+.revision, .plantilla { font-size: 14px; overflow-wrap: anywhere; margin-bottom: 10px; }
+.revision { flex-wrap: wrap; }
+span { flex: 1; }
+.plantilla p { white-space: pre-wrap; }
+@media(max-width: 540px) {
+  :host { padding: 9px; }
+  .barra { gap: 5px; }
+  button:not(.plano) { padding: 8px; }
+  button:not(.plano) sp-icono { display: none; }
+}

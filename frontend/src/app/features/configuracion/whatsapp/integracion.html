@@ -1,0 +1,10 @@
+<div class="titulo">
+  <h2>WhatsApp Business</h2>
+  <sp-actualizar [tarea]="actualizar" [ocupado]="cargando()" />
+</div>
+@if (cargando()) { <p role="status">Comprobando conexión…</p> }
+@else if (estado(); as e) {
+  <span class="estado" [class]="e.disponible ? 'verde' : 'rojo'">{{ e.disponible ? 'Conexión disponible' : e.configurada ? 'Sin conexión' : 'Sin configurar' }}</span>
+  <p>Número institucional · {{ e.numero || 'No disponible' }}</p>
+  <p>{{ e.detalle }}</p>
+} @else { <p role="alert">No se pudo consultar la conexión.</p> }

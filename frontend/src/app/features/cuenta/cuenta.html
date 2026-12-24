@@ -9,11 +9,11 @@
 <hr>
 <form class="grid" #clave="ngForm" (ngSubmit)="guardar(true)">
   <h2>Cambiar contraseña</h2>
-  <label class="ancho">Contraseña actual<input name="actual" type="password" required autocomplete="current-password" [(ngModel)]="actual"></label>
-  <label>Nueva contraseña (mínimo 12 caracteres)
-    <input name="nueva" type="password" autocomplete="new-password" required minlength="12" maxlength="128" [(ngModel)]="nueva">
-  </label>
-  <label>Confirmar contraseña<input name="repetir" type="password" autocomplete="new-password" required [(ngModel)]="repetir"></label>
+  <div class="campo-clave ancho"><label class="ancho">Contraseña actual<input #campoActual name="actual" type="password" required autocomplete="current-password" [(ngModel)]="actual"></label><sp-visor [campo]="campoActual" /></div>
+  <div class="campo-clave"><label>Nueva contraseña (mínimo 12 caracteres)
+    <input #campoNueva name="nueva" type="password" autocomplete="new-password" required minlength="12" maxlength="128" [(ngModel)]="nueva">
+  </label><sp-visor [campo]="campoNueva" /></div>
+  <div class="campo-clave"><label>Confirmar contraseña<input #campoRepetir name="repetir" type="password" autocomplete="new-password" required [(ngModel)]="repetir"></label><sp-visor [campo]="campoRepetir" /></div>
   @if (repetir && repetir !== nueva) { <p class="rojo ancho">Las contraseñas no coinciden.</p> }
   <div class="acciones"><button [disabled]="clave.invalid || repetir !== nueva || ocupado()">Cambiar contraseña</button></div>
 </form>

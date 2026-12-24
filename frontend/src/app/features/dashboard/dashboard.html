@@ -4,6 +4,7 @@
     <time [attr.datetime]="datos()?.fecha">{{ fechaActual() }}</time>
   </div>
   <div class="acciones">
+    <sp-actualizar [tarea]="actualizar" />
     @if (permite('empleados.alta')) {
       <a class="boton secundario" routerLink="/empleados/nuevo"><sp-icono nombre="mas" /> Registrar empleado</a>
     }

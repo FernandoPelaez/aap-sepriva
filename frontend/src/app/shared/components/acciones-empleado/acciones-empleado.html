@@ -1,0 +1,15 @@
+@if (permite('expedientes.consultar')) {
+  <sp-menu [etiqueta]="'Acciones del empleado ' + numero()" [texto]="expediente() ? 'Acciones' : ''">
+    @if (!expediente()) { <a [routerLink]="['/expedientes', id()]">Consultar expediente</a> }
+    @if (permite('expedientes.editar')) { <a [routerLink]="['/empleados/editar', id()]">Editar expediente</a> }
+    <a [href]="'/api/empleados/' + id() + '/pdf'" download>Descargar PDF</a>
+    @if (pdf.puedeEnviar) {
+      <button type="button" [disabled]="pdf.ocupado()" (click)="pdf.obtener('empleados/' + id() + '/pdf', true)">Enviar por WhatsApp</button>
+    }
+    @if (activo() && permite('empleados.baja')) {
+      <button type="button" class="rojo" (click)="movimiento('baja')">Dar de baja</button>
+    } @else if (!activo() && permite('empleados.reingreso')) {
+      <button type="button" (click)="movimiento('reingreso')">Registrar reingreso</button>
+    }
+  </sp-menu>
+} @else { — }

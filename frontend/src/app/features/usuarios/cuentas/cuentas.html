@@ -1,14 +1,16 @@
 <div class="titulo"><h2>Usuarios</h2>
+  <div class="acciones"><sp-actualizar [tarea]="actualizar" [ocupado]="ocupado()" />
   @if (!crear) { <button (click)="crear = true">Nuevo usuario</button> }
+  </div>
 </div>
 @if (crear) {
   <form class="grid" #form="ngForm" (ngSubmit)="registrar()">
     <label>Nombre completo<input required name="nombre" maxlength="200" [(ngModel)]="nombreCompleto"></label>
     <label>Nombre de usuario<input required name="usuario" minlength="3" maxlength="50" [(ngModel)]="nombreUsuario"></label>
     <label>Correo electrónico<input required type="email" name="correo" email [(ngModel)]="correo"></label>
-    <label>Contraseña (mínimo 12 caracteres)
-      <input type="password" required name="clave" minlength="12" maxlength="128" autocomplete="new-password" [(ngModel)]="clave">
-    </label>
+    <div class="campo-clave"><label>Contraseña (mínimo 12 caracteres)
+      <input #campoClave type="password" required name="clave" minlength="12" maxlength="128" autocomplete="new-password" [(ngModel)]="clave">
+    </label><sp-visor [campo]="campoClave" /></div>
     <label>Rol<select name="rol" required [(ngModel)]="rolId">
       <option [ngValue]="null">Seleccionar</option>
       @for (r of roles(); track r.id) { <option [ngValue]="r.id">{{ r.nombre }}</option> }

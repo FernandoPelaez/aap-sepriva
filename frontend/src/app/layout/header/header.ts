@@ -1,3 +1,4 @@
+import { Campana } from '../campana/campana';
 import { Component, ElementRef, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Sesion } from '@core/auth/sesion';
@@ -5,7 +6,7 @@ import { Icono } from '@shared/components/icono/icono';
 
 @Component({
   selector: 'sp-header',
-  imports: [Icono, RouterLink, RouterLinkActive],
+  imports: [Campana, Icono, RouterLink, RouterLinkActive],
   templateUrl: './header.html',
   styleUrl: './header.scss',
   host: {
@@ -41,7 +42,8 @@ export class Header {
     { ruta: '/empleados', nombre: 'Empleados', permisos: ['empleados.listar'] },
     { ruta: '/asistencias', nombre: 'Asistencias', permisos: ['asistencias.consultar', 'asistencias.registrar', 'asistencias.corregir'] },
     { ruta: '/reportes', nombre: 'Reportes', permisos: ['reportes.consultar'] },
+    { ruta: '/whatsapp', nombre: 'WhatsApp', permisos: ['whatsapp.consultar'] },
     { ruta: '/usuarios', nombre: 'Usuarios y seguridad', permisos: ['usuarios.gestionar', 'roles.gestionar', 'auditoria.consultar'] },
-    { ruta: '/configuracion', nombre: 'Configuración', permisos: ['empresa.gestionar', 'servicios.gestionar', 'supervisores.gestionar', 'respaldos.consultar', 'respaldos.generar'] }
+    { ruta: '/configuracion', nombre: 'Configuración', permisos: ['empresa.gestionar', 'servicios.gestionar', 'supervisores.gestionar', 'respaldos.consultar', 'respaldos.generar', 'whatsapp.configurar'] }
   ];
 }

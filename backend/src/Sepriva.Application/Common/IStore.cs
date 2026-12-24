@@ -10,6 +10,7 @@ public interface IStore
     void Add<T>(T item) where T : class;
     void Remove(RolPermiso grant);
     Task Flush();
+    Task<T> TransaccionIdempotente<T>(Func<Task<T>> operation);
     Task<T> Transaction<T>(Func<Task<T>> operation);
 }
 

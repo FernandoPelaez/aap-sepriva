@@ -1,5 +1,7 @@
 <div class="titulo"><h2>Roles y permisos</h2>
+  <div class="acciones"><sp-actualizar [tarea]="actualizar" />
   @if (!editando) { <button (click)="editar()">Crear rol</button> }
+  </div>
 </div>
 @if (editando) {
   <form #form="ngForm" (ngSubmit)="guardar()">

@@ -4,6 +4,16 @@ import { Component, input } from '@angular/core';
 export class Icono {
   readonly nombre = input.required<string>();
   readonly trazos: Record<string, string> = {
+    ojo: 'M2 12q10-16 20 0Q12 28 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+    ocultar: 'M3 3l18 18 M10 5q7-1 12 7l-3 4 M14 19Q7 20 2 12l3-4 M9 9a4 4 0 0 0 6 6',
+    opciones: 'M12 4a1.1 1.1 0 1 1 0 2.2A1.1 1.1 0 1 1 12 4 M12 11a1.1 1.1 0 1 1 0 2.2A1.1 1.1 0 1 1 12 11 M12 18a1.1 1.1 0 1 1 0 2.2A1.1 1.1 0 1 1 12 18',
+    actualizar: 'M4 10a8 8 0 0 1 13-4l3 3 M20 4v5h-5 M20 14a8 8 0 0 1-13 4l-3-3 M4 20v-5h5',
+    campana: 'M6 10a6 6 0 0 1 12 0q0 5 3 7H3q3-2 3-7M10 20q2 3 4 0M12 4V2',
+    enviar: 'M3 3l18 9-18 9 3-9zM6 12h15',
+    adjuntar: 'M20 11l-9 9a6 6 0 0 1-8-8l10-9a4 4 0 0 1 6 6L9 18a2 2 0 0 1-3-3l9-8',
+    archivo: 'M5 2h9l5 5v15H5z M14 2v6h5 M8 12h8 M8 16h6',
+    volver: 'M20 12H4l7-7 M4 12l7 7',
+    cerrar: 'M6 6l12 12M6 18L18 6',
     inicio: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
     empleados: 'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M12.5 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M16 3a4 4 0 0 1 0 8 M18 14q4 1 4 6',
     asistencias: 'M8 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3 M8 2h8v5H8z M8 14l3 3 6-6',

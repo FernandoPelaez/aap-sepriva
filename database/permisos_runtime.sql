@@ -19,4 +19,5 @@ GRANT UPDATE (registro_asistencia_id, periodo_laboral_id, servicio_id, estado) O
 -- No se permite cambiar la fecha de un registro que ya contiene asistencias.
 GRANT UPDATE (fecha) ON sepriva.registros_asistencia TO :"aplicacion";
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA sepriva TO :"aplicacion";
+\ir modulos/permisos_comunicacion.sql
 COMMIT;

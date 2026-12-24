@@ -1,0 +1,15 @@
+:host { display: inline-flex; vertical-align: middle; }
+button.solo { width: 44px; min-height: 42px; padding: 0; border-color: transparent; }
+button.secundario[aria-expanded=true] { background: #eaf1ff; }
+.panel-acciones {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 5px;
+  width: min(245px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  border-radius: 9px;
+  border: 1px solid var(--borde);
+  background: white;
+  box-shadow: 0 6px 20px #112c481c;
+}

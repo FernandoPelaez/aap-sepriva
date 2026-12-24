@@ -1,5 +1,4 @@
 using PdfSharp.Drawing;
-using PdfSharp.Fonts;
 using Sepriva.Application.Personal;
 using static Sepriva.Infrastructure.Documentos.HojaCarta;
 
@@ -10,17 +9,15 @@ internal sealed class ExpedientePdf : IExpedientePdf
     // El texto histórico importado puede superar los límites de las capturas actuales.
     private const int LineasPorBloque = 28;
 
-    static ExpedientePdf() => GlobalFontSettings.FontResolver = new FuentesPdf();
-
     public byte[] Generar(Expediente expediente, DateOnly fecha, string empresa, Stream? logotipo, Stream? fotografia)
     {
         using var emblema = typeof(ExpedientePdf).Assembly.GetManifestResourceStream(
             "Sepriva.Infrastructure.Documentos.emblema.png");
         using var logo = XImage.FromStream(logotipo ?? emblema!);
         using var foto = fotografia is null ? null : XImage.FromStream(fotografia);
-        using var hoja = new HojaCarta(empresa, fecha, logo);
+        using var hoja = new HojaCarta("Expediente del trabajador", fecha, logo);
         const string descripcion = "Documento que contiene la información personal y laboral del trabajador " +
-            "registrada en el sistema Sepriva Gestión.";
+            "registrada en el sistema Sepriva.";
         foreach (var linea in hoja.Envolver(descripcion, hoja.Normal, Ancho - 90))
         {
             hoja.Texto(linea, hoja.Normal, Gris, Margen, hoja.Y);

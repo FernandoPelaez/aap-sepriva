@@ -43,3 +43,38 @@ form.grid, .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr
   .filtros label { flex: 1 1 100%; }
   .titulo { gap: 18px; }
 }
+
+.campo-clave { position: relative; min-width: 0; }
+.campo-clave input { padding-right: 50px; }
+.campo-clave input::-ms-reveal { display: none; }
+.titulo .acciones { margin-top: 0; }
+.panel-acciones {
+  a, button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 12px;
+    background: white;
+    color: var(--texto);
+    text-align: left;
+    white-space: normal;
+    font-size: 14px;
+    font-weight: 550;
+    border: 0;
+    border-radius: 5px;
+    &:hover, &:focus-visible { background: #edf4ff; text-decoration: none; color: var(--azul-fuerte); }
+    &.rojo { color: var(--rojo); }
+  }
+}
+dialog {
+  width: min(450px, calc(100vw - 32px));
+  padding: 26px;
+  border: 0;
+  border-radius: 12px;
+  color: var(--texto);
+  &::backdrop { background: #071f3d77; }
+  label { margin: 18px 0; }
+  .acciones { justify-content: flex-end; margin-top: 24px; }
+}

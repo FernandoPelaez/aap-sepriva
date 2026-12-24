@@ -1,7 +1,22 @@
 <div class="titulo">
   <h1>Asistencias</h1>
-  @if (permite('asistencias.registrar') && !original()) {
+  @if (!original()) {
+    <div class="acciones">
+    @if (permite('asistencias.consultar')) {
+      <sp-actualizar [tarea]="actualizar" [ocupado]="cargando()" />
+    }
+    @if (permite('asistencias.registrar')) {
     <a class="boton" routerLink="/asistencias/registrar"><sp-icono nombre="mas" /> Registrar asistencia</a>
+    }
+    @if (permite('asistencias.pdf') && pagina()?.total && filtros.buscar.trim() === busquedaConsultada) {
+      <sp-menu etiqueta="Documentos de la consulta" texto="Documentos">
+        <button [disabled]="pdf.ocupado()" (click)="pdf.obtener(rutaPdf())">Descargar PDF</button>
+        @if (pdf.puedeEnviar) {
+          <button [disabled]="pdf.ocupado()" (click)="pdf.obtener(rutaPdf(), true)">Enviar por WhatsApp</button>
+        }
+      </sp-menu>
+    }
+    </div>
   }
 </div>
 
@@ -20,6 +35,11 @@
     <label>Fecha
       <input name="fecha" type="date" required [max]="hoy" [(ngModel)]="filtros.fecha" (change)="cargar()">
     </label>
+    @if (faltas) {
+      <label>Hasta (opcional)
+        <input name="hasta" type="date" [min]="filtros.fecha" [max]="hoy" [(ngModel)]="filtros.hasta" (change)="cargar()">
+      </label>
+    }
     <label>Empleado
       <input name="buscar" type="search" maxlength="200" placeholder="Nombre o número"
         [(ngModel)]="filtros.buscar">
@@ -55,8 +75,8 @@
   <h2>{{ faltas ? 'Faltas registradas' : memoria.pestana === 'diurna' ? 'Asistencias diurnas' : 'Asistencias nocturnas' }}</h2>
   @if (cargando()) {
     <p role="status">Consultando registros…</p>
-  } @else if (!filtros.fecha || filtros.fecha > hoy) {
-    <p role="alert">Selecciona una fecha válida hasta hoy.</p>
+  } @else if (invalido) {
+    <p role="alert">Selecciona una fecha o un intervalo válido hasta hoy.</p>
   } @else if (pagina(); as datos) {
     <sp-lista-asistencia [datos]="datos" [faltas]="faltas"
       [editable]="permite('asistencias.corregir')" [reanudable]="permite('asistencias.registrar')"

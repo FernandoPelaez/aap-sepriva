@@ -1,6 +1,9 @@
+import { Menu } from '@shared/components/menu/menu';
+import { Actualizar } from '@shared/components/actualizar/actualizar';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { Documentos } from '@core/services/documentos';
 import { Api } from '@core/services/api';
 import { Sesion } from '@core/auth/sesion';
 import { Icono } from '@shared/components/icono/icono';
@@ -12,7 +15,7 @@ import { MemoriaAsistencias, Pestana } from './memoria-asistencias';
 
 @Component({
   selector: 'sp-asistencias',
-  imports: [FormsModule, RouterLink, Icono, ListaAsistencia, Correccion],
+  imports: [Menu, Actualizar, FormsModule, RouterLink, Icono, ListaAsistencia, Correccion],
   templateUrl: './asistencias.html',
   styleUrl: './asistencias.scss'
 })
@@ -22,7 +25,10 @@ export class Asistencias {
   private solicitud = 0;
   readonly permite = inject(Sesion).permite;
   readonly memoria = inject(MemoriaAsistencias).actual();
+  readonly pdf = inject(Documentos);
   readonly hoy = hoy();
+  readonly rutaPdf = signal('');
+  busquedaConsultada = '';
   readonly pestanas = [
     { clave: 'diurna', nombre: 'Diurnas' },
     { clave: 'nocturna', nombre: 'Nocturnas' },
@@ -45,6 +51,14 @@ export class Asistencias {
   get filtros() { return this.memoria.consultas[this.memoria.pestana]; }
   get faltas() { return this.memoria.pestana === 'faltas'; }
 
+  get hasta() { return this.faltas && this.filtros.hasta || this.filtros.fecha; }
+  get invalido() { return !this.filtros.fecha || this.hasta < this.filtros.fecha || this.hasta > this.hoy; }
+  actualizar = async () => {
+    await Promise.all([this.cargar(this.pagina()?.pagina),
+      this.api.get<Servicio[]>('catalogos/servicios').then(r => { if (r) this.servicios.set(r); }),
+      this.api.get<Supervisor[]>('catalogos/supervisores').then(r => { if (r) this.supervisores.set(r); })]);
+  };
+
   cambiar(pestana: Pestana) {
     this.memoria.pestana = pestana;
     void this.cargar();
@@ -54,18 +68,23 @@ export class Asistencias {
     const turno = ++this.solicitud;
     const f = this.filtros;
     this.pagina.set(undefined);
-    if (!f.fecha || f.fecha > this.hoy) {
+    if (this.invalido) {
       this.cargando.set(false);
       return;
     }
 
     this.cargando.set(true);
-    const datos = await this.api.get<Pagina<Presencia>>('asistencias', {
-      desde: f.fecha, hasta: f.fecha, servicioId: f.servicioId, supervisorId: f.supervisorId,
+    const filtros = {
+      desde: f.fecha, hasta: this.hasta, servicioId: f.servicioId, supervisorId: f.supervisorId,
       jornada: this.faltas ? f.jornada : this.memoria.pestana,
-      estado: this.faltas ? 'falta' : 'asistencia', buscar: f.buscar.trim(), pagina
-    });
+      estado: this.faltas ? 'falta' : 'asistencia', buscar: f.buscar.trim()
+    };
+    const datos = await this.api.get<Pagina<Presencia>>('asistencias', { ...filtros, pagina });
     if (turno === this.solicitud) {
+      const params = new URLSearchParams();
+      for (const [k, v] of Object.entries(filtros)) if (v) params.set(k, String(v));
+      this.busquedaConsultada = filtros.buscar;
+      this.rutaPdf.set('asistencias/pdf?' + params);
       this.pagina.set(datos);
       this.cargando.set(false);
     }

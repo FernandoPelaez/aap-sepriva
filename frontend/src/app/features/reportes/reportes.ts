@@ -1,3 +1,4 @@
+import { Actualizar } from '@shared/components/actualizar/actualizar';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '@core/services/api';
@@ -17,7 +18,7 @@ interface Laboral {
 }
 
 @Component({
-  selector: 'sp-reportes', imports: [FormsModule, Buscador, ListaAsistencia, Paginador],
+  selector: 'sp-reportes', imports: [Actualizar, FormsModule, Buscador, ListaAsistencia, Paginador],
   templateUrl: './reportes.html'
 })
 export class Reportes {
@@ -48,6 +49,12 @@ export class Reportes {
     this.asistencias.set(undefined);
     this.laboral.set(undefined);
   }
+
+  actualizar = async () => {
+    const pagina = this.asistencias()?.pagina ?? this.laboral()?.pagina;
+    await Promise.all([this.consultar(pagina), this.api.get<Servicio[]>('catalogos/servicios')
+      .then(r => { if (r) this.servicios.set(r); })]);
+  };
 
   async consultar(pagina = 1) {
     this.limpiar();

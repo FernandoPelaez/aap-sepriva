@@ -1,10 +1,12 @@
+import { Actualizar } from '@shared/components/actualizar/actualizar';
+import { Visor } from '@shared/components/visor/visor';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Sesion } from '@core/auth/sesion';
 import { Api } from '@core/services/api';
 import { Rol, Usuario } from '../modelos';
 
-@Component({ selector: 'sp-cuentas', imports: [FormsModule], templateUrl: './cuentas.html' })
+@Component({ selector: 'sp-cuentas', imports: [Actualizar, Visor, FormsModule], templateUrl: './cuentas.html' })
 export class Cuentas {
   private readonly api = inject(Api);
   readonly actual = inject(Sesion).perfil()!.id;
@@ -19,9 +21,12 @@ export class Cuentas {
   rolId: number | null = null;
 
   constructor() {
-    void this.cargar();
-    void this.api.get<Rol[]>('roles').then(r => this.roles.set(r ?? []));
+    void this.actualizar();
   }
+
+  actualizar = async () => {
+    await Promise.all([this.cargar(), this.api.get<Rol[]>('roles').then(r => { if (r) this.roles.set(r); })]);
+  };
 
   async cargar() { this.usuarios.set(await this.api.get<Usuario[]>('usuarios') ?? []); }
 

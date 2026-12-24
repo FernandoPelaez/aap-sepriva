@@ -1,0 +1,5 @@
+:host { display: inline-flex; }
+@media (prefers-reduced-motion: no-preference) {
+  [aria-busy=true] sp-icono { animation: girar 1s linear infinite; }
+}
+@keyframes girar { to { transform: rotate(360deg); } }

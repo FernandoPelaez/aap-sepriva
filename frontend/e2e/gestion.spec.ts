@@ -22,8 +22,14 @@ test('flujo real de personal, servicios y asistencia', async ({ page }) => {
     expect(page.getByRole('heading', { name: titulo, exact: true })).toBeVisible();
 
   await page.goto('/acceso');
-  await campo('Nombre de usuario').fill(usuario);
+  await campo('Usuario').fill(usuario);
   await campo('Contraseña').fill(clave);
+  await expect(campo('Contraseña')).toHaveAttribute('type', 'password');
+  await boton('Mostrar contraseña').press('Space');
+  await expect(campo('Contraseña')).toHaveAttribute('type', 'text');
+  await boton('Ocultar contraseña').press('Enter');
+  await expect(campo('Contraseña')).toHaveAttribute('type', 'password');
+  await expect(campo('Contraseña')).toHaveValue(clave);
   await boton('Iniciar sesión').click();
   await ver('Inicio');
   await enlace('Registrar asistencia').click();
@@ -95,11 +101,13 @@ test('flujo real de personal, servicios y asistencia', async ({ page }) => {
     }
   }
 
+  await page.getByRole('button', { name: /Acciones del empleado/ }).click();
   await boton('Dar de baja').click();
   await campo('Fecha de baja').fill('2020-02-01');
   await campo('Motivo de baja').fill('Prueba de baja');
   await boton('Confirmar baja').click();
   await expect(page.getByText('1 mes', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /Acciones del empleado/ }).click();
   await boton('Registrar reingreso').click();
   await campo('Fecha de reingreso').fill('2020-02-02');
   await boton('Confirmar reingreso').click();

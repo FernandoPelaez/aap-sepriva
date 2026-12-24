@@ -52,10 +52,17 @@
 }
 
 <div class="barra">
-  <button [disabled]="!completo || !activos().length || lista.cargando() || lista.guardando() || lista.error()"
-    [attr.aria-expanded]="selector()" (click)="alternar()">
-    <sp-icono nombre="mas" /> Agregar servicio
-  </button>
+  @let bloqueo = !completo || lista.cargando() || lista.guardando() || lista.error();
+  @if (permite('servicios.gestionar')) {
+    <sp-menu etiqueta="Agregar servicio" texto="Agregar servicio" [principal]="true" [deshabilitado]="bloqueo">
+      <button [disabled]="!disponibles().length" (click)="busqueda.set(''); selector.set(true)">Seleccionar servicio existente</button>
+      <button (click)="selector.set(false); nuevo.set(true)">Registrar nuevo servicio</button>
+    </sp-menu>
+  } @else {
+    <button [disabled]="bloqueo || !activos().length" [attr.aria-expanded]="selector()" (click)="alternar()">
+      <sp-icono nombre="mas" /> Agregar servicio
+    </button>
+  }
   @if (lista.cargando()) {
     <span role="status">Recuperando lista…</span>
   } @else if (completo && !lista.error()) {
@@ -89,6 +96,7 @@
     </div>
   </div>
 }
+@if (nuevo()) { <sp-nuevo-servicio (cerrar)="nuevo.set(false)" (creado)="alta($event)" /> }
 
 @if (completo && !lista.cargando() && !lista.error()) {
   @if (!lista.puedeConsultar) {

@@ -1,3 +1,4 @@
+import { Actualizar } from '@shared/components/actualizar/actualizar';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Sesion } from '@core/auth/sesion';
@@ -18,7 +19,7 @@ interface Resumen {
 }
 
 @Component({
-  selector: 'sp-dashboard', imports: [RouterLink, Icono],
+  selector: 'sp-dashboard', imports: [Actualizar, RouterLink, Icono],
   templateUrl: './dashboard.html', styleUrl: './dashboard.scss'
 })
 export class Dashboard {
@@ -32,7 +33,10 @@ export class Dashboard {
       .format(new Date(dia + 'T00:00:00Z')) : '';
   });
 
-  constructor() {
-    void this.api.get<Resumen>('reportes/inicio').then(r => this.datos.set(r ?? null));
+  constructor() { void this.actualizar(); }
+
+  actualizar = async () => {
+    const resumen = await this.api.get<Resumen>('reportes/inicio');
+    if (resumen) this.datos.set(resumen);
   }
 }

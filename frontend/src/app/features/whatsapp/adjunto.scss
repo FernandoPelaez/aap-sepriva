@@ -1,0 +1,4 @@
+div { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+span { flex: 1; font-size: 14px; }
+img, audio, video { display: block; max-width: 100%; max-height: 290px; }
+small { color: var(--muted); }

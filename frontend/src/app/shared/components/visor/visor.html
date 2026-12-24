@@ -1,0 +1,4 @@
+<button type="button" class="plano" [attr.aria-label]="visible() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+  [attr.aria-pressed]="visible()" (click)="alternar()">
+  <sp-icono [nombre]="visible() ? 'ocultar' : 'ojo'" />
+</button>

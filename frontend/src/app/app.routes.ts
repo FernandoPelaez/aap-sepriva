@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { autenticado } from './core/guards/acceso';
+import { autenticado, permitido } from './core/guards/acceso';
 import { MainLayout } from './layout/main-layout/main-layout';
 
 export const routes: Routes = [
@@ -13,6 +13,8 @@ export const routes: Routes = [
       { path: 'expedientes', loadChildren: () => import('./features/expedientes/expedientes.routes').then(m => m.routes) },
       { path: 'asistencias', loadChildren: () => import('./features/asistencias/asistencias.routes').then(m => m.routes) },
       { path: 'reportes', loadChildren: () => import('./features/reportes/reportes.routes').then(m => m.routes) },
+      { path: 'whatsapp', canActivate: [permitido], data: { permisos: ['whatsapp.consultar'] },
+        loadComponent: () => import('./features/whatsapp/whatsapp').then(m => m.WhatsApp) },
       { path: 'usuarios', loadChildren: () => import('./features/usuarios/usuarios.routes').then(m => m.routes) },
       { path: 'configuracion', loadChildren: () => import('./features/configuracion/configuracion.routes').then(m => m.routes) },
       { path: 'cuenta', loadChildren: () => import('./features/cuenta/cuenta.routes').then(m => m.routes) }

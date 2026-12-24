@@ -5,7 +5,6 @@
 
 .supervisor span { display: none; }
 
-.operaciones button + button { margin-left: 14px; }
 .persona, .supervisor, .servicio { overflow-wrap: anywhere; }
 
 @container (min-width: 881px) {

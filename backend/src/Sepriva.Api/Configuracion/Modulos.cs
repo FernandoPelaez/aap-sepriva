@@ -26,6 +26,7 @@ public static class Modulos
         services.AddScoped<CodigosPostales>();
         services.AddScoped<AsistenciasService>();
         services.AddScoped<ConsultaAsistencias>();
+        services.AddScoped<DescargaListas>();
         services.AddScoped<ReportesService>();
         services.AddScoped<EmpresaService>();
         services.AddScoped<ImagenesService>();

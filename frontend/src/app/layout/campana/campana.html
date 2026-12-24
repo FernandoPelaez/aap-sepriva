@@ -1,0 +1,25 @@
+<button class="campana" popovertarget="avisos" [attr.aria-expanded]="abierta()"
+  [attr.aria-label]="'Notificaciones, ' + (datos()?.total ?? 0) + ' sin leer'">
+  <sp-icono nombre="campana" />
+  @if (datos()?.total) { <span aria-live="polite">{{ datos()?.total }}</span> }
+</button>
+<section #panel id="avisos" popover="auto" (toggle)="abierta.set(panel.matches(':popover-open'))" aria-label="Notificaciones">
+  <div class="titulo">
+    <h2>Notificaciones</h2>
+    <button class="plano" aria-label="Cerrar notificaciones" popovertarget="avisos" popovertargetaction="hide"><sp-icono nombre="cerrar" /></button>
+  </div>
+  @if (datos(); as b) {
+    @if (b.total) { <button class="plano" [disabled]="ocupado()" (click)="leer()">Marcar todas como leídas</button> }
+    @for (a of b.avisos.items; track a.id) {
+      <article [class.nueva]="!a.leido">
+        <button class="plano abrir" (click)="abrir(a)">
+          <strong>{{ a.contacto }}</strong>
+          <span>{{ a.texto }}</span>
+          <small>{{ a.fecha | date:'dd/MM/yyyy · HH:mm':'-0700' }}</small>
+        </button>
+        @if (!a.leido) { <button class="plano" [disabled]="ocupado()" (click)="leer(a)">Marcar como leída</button> }
+      </article>
+    } @empty { <p>Sin notificaciones.</p> }
+    @if (b.avisos.total > b.avisos.tamano) { <sp-paginador [datos]="b.avisos" (cambio)="cargar($event)" /> }
+  } @else { <button class="plano" (click)="cargar()">Actualizar notificaciones</button> }
+</section>

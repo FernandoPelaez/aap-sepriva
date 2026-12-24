@@ -17,18 +17,17 @@ internal sealed class HojaCarta : IDisposable
     public readonly XFont Subtitulo = new("Sepriva", 11, XFontStyleEx.Bold);
 
     private readonly PdfDocument documento = new();
-    private readonly string empresa;
+    static HojaCarta() => PdfSharp.Fonts.GlobalFontSettings.FontResolver = new FuentesPdf();
     private readonly DateOnly fecha;
     private readonly XImage logo;
     private XGraphics grafico = null!;
     public int Y { get; set; }
 
-    public HojaCarta(string empresa, DateOnly fecha, XImage logo)
+    public HojaCarta(string titulo, DateOnly fecha, XImage logo)
     {
-        this.empresa = empresa;
         this.fecha = fecha;
         this.logo = logo;
-        documento.Info.Title = "Expediente del trabajador";
+        documento.Info.Title = titulo;
         NuevaPagina();
     }
 
@@ -43,15 +42,20 @@ internal sealed class HojaCarta : IDisposable
         Dibujar(logo, Margen, 31, 50, 54);
         var marca = new XFont("Sepriva", 13, XFontStyleEx.Bold);
         Y = 30;
-        foreach (var linea in Envolver(empresa, marca, 342))
+        foreach (var linea in Envolver("SEPRIVA SEGURIDAD PRIVADA", marca, 342))
         {
             Texto(linea, marca, Azul, 98, Y);
             Y += 17;
         }
-        Texto(documento.Info.Title, new XFont("Sepriva", 19, XFontStyleEx.Bold), Marino, 98, Y + 2);
+        var titulo = new XFont("Sepriva", documento.Info.Title.Length > 25 ? 14 : 18, XFontStyleEx.Bold);
+        foreach (var linea in Envolver(documento.Info.Title, titulo, 346))
+        {
+            Texto(linea, titulo, Marino, 98, Y + 2);
+            Y += 22;
+        }
         Texto("Fecha de generación", Etiqueta, Gris, 454, 38);
         Texto($"{fecha:dd/MM/yyyy}", Subtitulo, Marino, 454, 54);
-        Y = Math.Max(94, Y + 38);
+        Y = Math.Max(94, Y + 16);
         Regla();
         Y += 12;
     }
@@ -118,7 +122,7 @@ internal sealed class HojaCarta : IDisposable
         {
             using var pie = XGraphics.FromPdfPage(documento.Pages[i]);
             pie.DrawLine(Linea, Margen, 742, Margen + Ancho, 742);
-            pie.DrawString("Sepriva Gestión   /   Expediente confidencial", Etiqueta, Gris, Margen, 759);
+            pie.DrawString("Sepriva   /   Documento confidencial", Etiqueta, Gris, Margen, 759);
             pie.DrawString($"Página {i + 1} de {documento.PageCount}", Etiqueta, Gris,
                 Margen + Ancho, 759, XStringFormats.BaseLineRight);
         }

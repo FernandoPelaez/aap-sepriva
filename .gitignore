@@ -54,3 +54,5 @@
 *.sql
 !database/*.sql
 !database/tests/*.sql
+
+!database/modulos/*.sql

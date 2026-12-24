@@ -16,7 +16,7 @@ export const errores: HttpInterceptorFn = (req, next) => {
         0: 'No hay conexión con el servidor.',
         401: 'La sesión ha terminado. Inicia sesión de nuevo.',
         403: 'Tu cuenta no tiene permiso para esta operación.',
-        413: 'La imagen supera el tamaño permitido.',
+        413: 'El archivo supera el tamaño permitido.',
         429: 'Demasiados intentos. Espera un minuto.'
       };
 

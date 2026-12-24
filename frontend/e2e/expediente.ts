@@ -8,8 +8,10 @@ export async function comprobarEdicion(page: Page, codigo: string) {
   await enlace('Empleados').click();
   await campo('Buscar empleado').fill(codigo);
   await boton('Buscar').click();
-  await page.getByRole('row').filter({ hasText: codigo }).getByRole('link', { name: 'Consultar' }).click();
+  await page.getByRole('row').filter({ hasText: codigo }).getByRole('button', { name: /Acciones del empleado/ }).press('Enter');
+  await enlace('Consultar expediente').click();
   await expect(enlace('Empleados')).toHaveClass(/expediente/);
+  await page.getByRole('button', { name: /Acciones del empleado/ }).click();
   await enlace('Editar expediente').click();
   await campo('Teléfono').fill('0000000000');
   await boton('Siguiente').click();
@@ -20,6 +22,7 @@ export async function comprobarEdicion(page: Page, codigo: string) {
   await expect(page.getByText('0000000000', { exact: true })).toBeVisible();
   await expect(page.getByText(/Calle de prueba, col. Jiquilpan/)).toBeVisible();
 
+  await page.getByRole('button', { name: /Acciones del empleado/ }).click();
   await enlace('Editar expediente').click();
   await boton('Siguiente').click();
   await campo('Código postal').fill('00000');
@@ -28,6 +31,7 @@ export async function comprobarEdicion(page: Page, codigo: string) {
   await boton('Guardar').click();
   await expect(page.getByText(/Captura sin conexión/)).toBeVisible();
 
+  await page.getByRole('button', { name: /Acciones del empleado/ }).click();
   await enlace('Editar expediente').click();
   await boton('Siguiente').click();
   await campo('Código postal').fill('81220');
@@ -41,6 +45,7 @@ export async function comprobarEdicion(page: Page, codigo: string) {
   await expect(page.getByText(/núm. 001, int. A, entre Uno y Dos, col. Sector Fátima/)).toBeVisible();
 
   const descarga = page.waitForEvent('download');
+  await page.getByRole('button', { name: /Acciones del empleado/ }).click();
   await enlace('Descargar PDF').click();
   const pdf = await descarga;
   expect(pdf.suggestedFilename()).toBe('Expediente_Empleado_' + codigo + '.pdf');

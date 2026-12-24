@@ -4,18 +4,20 @@
   display: grid;
   margin: 0 0 26px;
   grid-template-columns: 155px repeat(3, minmax(0, 1fr)) auto;
-  &.faltas { grid-template-columns: 155px repeat(3, minmax(0, 1fr)) 135px auto; }
+  &.faltas { grid-template-columns: repeat(2, 154px) repeat(3, minmax(0, 1fr)) 128px auto; }
 }
 
-@media (max-width: 990px) {
+@media (max-width: 1130px) {
   .filtros, .filtros.faltas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .filtros:not(.faltas) label:nth-child(4) { grid-column: span 2; }
+  .filtros.faltas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .filtros.faltas label:nth-child(5) { grid-column: span 2; }
 }
 
 @media (max-width: 700px) {
   .filtros, .filtros.faltas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .filtros:not(.faltas) label:nth-child(4) { grid-column: auto; }
-  .filtros:not(.faltas) button { grid-column: 1 / -1; }
+  .filtros:not(.faltas) label:nth-child(4), .filtros.faltas label:nth-child(5) { grid-column: auto; }
+  .filtros button { grid-column: 1 / -1; }
 }
 
 @media (max-width: 370px) {

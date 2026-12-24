@@ -14,6 +14,9 @@ DECLARE
     segundo_periodo bigint;
     registro bigint;
     registro_invalido bigint;
+    contacto bigint;
+    chat bigint;
+    mensaje bigint;
 BEGIN
     INSERT INTO sepriva.empleados (numero_empleado, nombre_completo, rfc)
     VALUES ('TEST-001', 'Empleado ficticio', U&'X\00D1XX000101ZZZ') RETURNING id INTO empleado;
@@ -137,6 +140,33 @@ BEGIN
     EXCEPTION WHEN check_violation THEN NULL;
     END;
 
+    INSERT INTO sepriva.wa_contactos(numero_id,telefono) VALUES('101','00001') RETURNING id INTO contacto;
+    INSERT INTO sepriva.wa_conversaciones(contacto_id,actividad,ultima_entrada)
+    VALUES(contacto,now(),now()) RETURNING id INTO chat;
+    INSERT INTO sepriva.wa_mensajes(conversacion_id,externo,tipo,texto,estado,fecha,actualizado_en)
+    VALUES(chat,'prueba','text','Prueba','recibido',now(),now()) RETURNING id INTO mensaje;
+    INSERT INTO sepriva.wa_lecturas(mensaje_id, usuario_id, aviso) VALUES(mensaje,usuario,true);
+    BEGIN
+        INSERT INTO sepriva.wa_mensajes(conversacion_id,externo,tipo,texto,estado,fecha,actualizado_en)
+        VALUES(chat,'prueba','text','Prueba','recibido',now(),now());
+        RAISE EXCEPTION 'Se duplicó el identificador externo';
+    EXCEPTION WHEN unique_violation THEN NULL;
+    END;
+    BEGIN
+        INSERT INTO sepriva.wa_lecturas(mensaje_id,usuario_id,aviso) VALUES(mensaje,usuario,true);
+        RAISE EXCEPTION 'Se duplicó la notificación para un usuario';
+    EXCEPTION WHEN unique_violation THEN NULL;
+    END;
+    BEGIN
+        UPDATE sepriva.wa_mensajes SET estado='enviado' WHERE id=mensaje;
+        RAISE EXCEPTION 'Se permitió un envío sin usuario ni solicitud';
+    EXCEPTION WHEN check_violation THEN NULL;
+    END;
+    BEGIN
+        INSERT INTO sepriva.wa_archivos(mensaje_id,media_id,nombre,tipo) VALUES(-1,'101','prueba','text/plain');
+        RAISE EXCEPTION 'Se aceptó un adjunto sin mensaje';
+    EXCEPTION WHEN foreign_key_violation THEN NULL;
+    END;
     RAISE NOTICE 'Pruebas de integridad completadas';
 END;
 $$;

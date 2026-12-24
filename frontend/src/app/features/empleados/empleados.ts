@@ -1,3 +1,5 @@
+import { AccionesEmpleado } from '@shared/components/acciones-empleado/acciones-empleado';
+import { Actualizar } from '@shared/components/actualizar/actualizar';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -11,7 +13,7 @@ import { fecha } from '@shared/utilities/fechas';
 interface Fila extends Persona { activo: boolean; fechaIngresoActual: string; antiguedadDias: number }
 
 @Component({
-  selector: 'sp-empleados', imports: [RouterLink, FormsModule, Icono, Paginador],
+  selector: 'sp-empleados', imports: [AccionesEmpleado, Actualizar, RouterLink, FormsModule, Icono, Paginador],
   templateUrl: './empleados.html'
 })
 export class Empleados {
@@ -24,6 +26,8 @@ export class Empleados {
   private solicitud = 0;
 
   constructor() { void this.cargar(); }
+
+  actualizar = () => this.cargar(this.datos()?.pagina);
 
   async cargar(pagina = 1) {
     const actual = ++this.solicitud;

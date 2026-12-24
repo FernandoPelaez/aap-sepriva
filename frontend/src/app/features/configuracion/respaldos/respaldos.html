@@ -6,9 +6,7 @@
     </button>
   }
   @if (permite('respaldos.consultar')) {
-    <button class="secundario" [disabled]="ocupado()" (click)="consultar()">
-      Actualizar historial
-    </button>
+    <sp-actualizar [tarea]="actualizar" [ocupado]="ocupado()" />
   }
 </div>
 

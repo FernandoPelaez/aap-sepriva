@@ -1,0 +1,11 @@
+<button #boton type="button" [class.secundario]="!principal()" [class.solo]="!texto()"
+  [attr.aria-label]="etiqueta()" [attr.aria-expanded]="abierto()" [attr.popovertarget]="id"
+  [disabled]="deshabilitado()" (click)="alternar($event)" (keydown.arrowdown)="alternar($event)">
+  @if (principal()) { <sp-icono nombre="mas" /> }
+  {{ texto() }}
+  @if (!principal()) { <sp-icono nombre="opciones" /> }
+</button>
+<div #panel [id]="id" popover="auto" class="panel-acciones" [attr.aria-label]="etiqueta()" role="group"
+  (toggle)="abierto.set(panel.matches(':popover-open'))" (click)="cerrar()" (focusout)="salir($event)" (keydown)="teclado($event)">
+  <ng-content />
+</div>

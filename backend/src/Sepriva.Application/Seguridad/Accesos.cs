@@ -3,6 +3,13 @@ namespace Sepriva.Application.Seguridad;
 // Catálogo de operaciones. Ningún rol se asigna aquí.
 public static class Accesos
 {
+    public const string PdfAsistencias = "asistencias.pdf";
+    public const string Conversaciones = "whatsapp.consultar";
+    public const string Mensajes = "whatsapp.enviar";
+    public const string Documentos = "whatsapp.documentos";
+    public const string Archivos = "whatsapp.archivos";
+    public const string Notificaciones = "whatsapp.notificaciones";
+    public const string ConfigurarWhatsApp = "whatsapp.configurar";
     public const string Inicio = "inicio.consultar";
     public const string Listar = "empleados.listar";
     public const string Expediente = "expedientes.consultar";
@@ -26,6 +33,13 @@ public static class Accesos
 
     public static readonly Dictionary<string, string> Catalogo = new()
     {
+        [PdfAsistencias] = "Descargar listas y reportes de faltas",
+        [Conversaciones] = "Consultar conversaciones de WhatsApp",
+        [Mensajes] = "Responder mensajes de WhatsApp",
+        [Documentos] = "Enviar PDF por WhatsApp",
+        [Archivos] = "Consultar y descargar archivos de WhatsApp",
+        [Notificaciones] = "Consultar notificaciones de WhatsApp",
+        [ConfigurarWhatsApp] = "Consultar y verificar la conexión de WhatsApp",
         [Inicio] = "Ver resumen de operación", [Listar] = "Listar empleados",
         [Expediente] = "Consultar expedientes", [Editar] = "Editar expedientes y fotos",
         [Alta] = "Registrar altas", [Baja] = "Dar de baja", [Reingreso] = "Registrar reingresos",

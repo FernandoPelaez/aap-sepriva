@@ -5,7 +5,7 @@
   </button>
   <div class="marca">
     <img src="assets/emblema.svg" alt="">
-    <span>Sepriva <small>Gestión</small></span>
+    <span>Sepriva</span>
   </div>
   <nav id="modulos" aria-label="Navegación principal" [class.abierto]="menu() === 'modulos'">
     @for (item of secciones; track item.ruta) {
@@ -17,6 +17,9 @@
       }
     }
   </nav>
+  @if (sesion.permite('whatsapp.consultar') && sesion.permite('whatsapp.notificaciones')) {
+    <sp-campana (click)="cerrar()" />
+  }
   @if (sesion.perfil(); as cuenta) {
     <div class="usuario">
       <button class="perfil" aria-label="Menú de usuario" [attr.aria-expanded]="menu() === 'cuenta'"

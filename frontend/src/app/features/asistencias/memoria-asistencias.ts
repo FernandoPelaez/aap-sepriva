@@ -12,7 +12,7 @@ export interface Encabezado {
 }
 
 function filtros() {
-  return { fecha: hoy(), servicioId: null as number | null, supervisorId: null as number | null,
+  return { fecha: hoy(), hasta: '', servicioId: null as number | null, supervisorId: null as number | null,
     buscar: '', jornada: '' as Jornada | '' };
 }
 

@@ -31,7 +31,8 @@ La descarga de un respaldo implica acceso a la totalidad de la base, incluso a h
 | --- | --- |
 | Inicio | `inicio.consultar` |
 | Personal | `empleados.listar`, `expedientes.consultar`, `expedientes.editar`, `empleados.alta`, `empleados.baja`, `empleados.reingreso` |
-| Asistencias | `asistencias.consultar`, `asistencias.registrar`, `asistencias.corregir` |
+| Asistencias | `asistencias.consultar`, `asistencias.registrar`, `asistencias.corregir`, `asistencias.pdf` |
+| WhatsApp | `whatsapp.consultar`, `whatsapp.enviar`, `whatsapp.documentos`, `whatsapp.archivos`, `whatsapp.notificaciones`, `whatsapp.configurar` |
 | Reportes | `reportes.consultar` |
 | Seguridad | `usuarios.gestionar`, `roles.gestionar`, `auditoria.consultar` |
 | Configuración | `empresa.gestionar`, `servicios.gestionar`, `supervisores.gestionar` |
@@ -41,7 +42,12 @@ Para recuperar una lista se requiere `asistencias.consultar`. La captura con sol
 
 Para usar la edición y los movimientos desde la interfaz, incluye listado y consulta del expediente. Las correcciones necesitan consulta de asistencias y las descargas de respaldos requieren consultar el historial para seleccionar el archivo. La cuenta sin acceso al resumen inicia en Mi cuenta. Una sesión autenticada puede cambiar sus propios datos y contraseña. Las pantallas y la API comprueban las operaciones por separado.
 
+Los [permisos de comunicación y PDF](whatsapp.md) son de asignación explícita. La lectura de conversaciones no basta para descargar archivos, enviar contenido o consultar avisos. Los permisos se comprueban en la API además de la interfaz.
+
 ## Controles implementados
+
+- Solo el POST del webhook tiene excepción explícita de CSRF y exige HMAC-SHA256 con el secreto de la aplicación. El GET del reto verifica el token. En ambas rutas, la integración incompleta devuelve 503.
+- La auditoría de comunicación conserva identificadores de operación, estado, usuario cuando procede y fecha. Excluye texto de mensajes, archivos, credenciales y teléfonos. Las lecturas de chat y campana se guardan por usuario.
 
 - Contraseñas mediante PasswordHasher de ASP.NET Core con 220 000 iteraciones configuradas. Longitud de 12 a 128 caracteres, sin contraseñas predeterminadas. Se limita el ritmo de acceso y de cambios de contraseña por dirección de origen.
 - Sesión de cuatro horas sin renovación automática. Cookie HttpOnly y SameSite Strict, marcada Secure en producción. El servidor conserva los tickets en memoria y elimina el ticket al salir. Se verifica en la base que la cuenta siga activa, su versión coincida y los permisos del rol sigan vigentes.

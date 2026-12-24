@@ -1,0 +1,26 @@
+@let a = medio();
+@let formato = a.tipo.split('/')[0];
+<div>
+  <sp-icono nombre="archivo" /> <span>{{ a.nombre }}</span>
+  @if (!permitido) { <small>Sin permiso para abrir</small> }
+  @else if (!a.disponible) { <small>{{ a.pendiente ? 'Procesando…' : 'Archivo no disponible' }}</small> }
+  @else {
+    <sp-menu [etiqueta]="'Acciones de ' + a.nombre">
+      @if (url()) { <button (click)="ocultar()">Ocultar vista previa</button> }
+      @else if (['image', 'video', 'audio'].includes(formato) || a.tipo === 'application/pdf') {
+        <button (click)="ver()" [disabled]="cargando()">Vista previa</button>
+      }
+      <a [href]="'/api/whatsapp/archivos/' + a.id" download>Descargar archivo</a>
+    </sp-menu>
+  }
+</div>
+@if (cargando()) { <small role="status">Abriendo archivo…</small> }
+@if (error()) { <small role="alert">No se pudo mostrar el archivo.</small> }
+@else if (url()) {
+  @switch (formato) {
+    @case ('image') { <img [alt]="a.nombre" [src]="url()" (error)="error.set(true)"> }
+    @case ('audio') { <audio controls [src]="url()" (error)="error.set(true)"></audio> }
+    @case ('video') { <video controls [src]="url()" (error)="error.set(true)"></video> }
+    @default { <a [href]="url()" target="_blank" rel="noopener noreferrer">Abrir PDF</a> }
+  }
+}

@@ -1,8 +1,10 @@
 <div class="titulo">
   <h2>Supervisores</h2>
+  <div class="acciones"><sp-actualizar [tarea]="actualizar" [ocupado]="ocupado()" />
   @if (!buscando()) {
     <button (click)="buscando.set(true)">Agregar supervisor</button>
   }
+  </div>
 </div>
 @if (buscando()) {
   <div class="filtros">

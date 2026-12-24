@@ -1,0 +1,2 @@
+<button type="button" class="secundario" (click)="ejecutar()" [disabled]="cargando() || ocupado()"
+  [attr.aria-busy]="cargando()"><sp-icono nombre="actualizar" />{{ cargando() ? 'Actualizando…' : 'Actualizar' }}</button>

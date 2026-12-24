@@ -1,6 +1,9 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
+using Sepriva.Application.WhatsApp;
+using Sepriva.Infrastructure.WhatsApp;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -10,6 +13,10 @@ namespace Sepriva.IntegrationTests;
 
 public sealed class Entorno : WebApplicationFactory<Program>
 {
+    private bool conBase;
+    internal readonly MetaSimulado Meta = new();
+    internal readonly string Secreto = Guid.NewGuid().ToString("N");
+    private readonly string directorio = Path.Combine(Path.GetTempPath(), "sepriva-tests-" + Guid.NewGuid().ToString("N"));
     private readonly string clave = Guid.NewGuid().ToString("N");
     public string CookieAnterior { get; private set; } = "";
 
@@ -17,7 +24,27 @@ public sealed class Entorno : WebApplicationFactory<Program>
         .UseEnvironment("Testing")
         .UseSetting("Respaldos:Maquina", "")
         .UseSetting("Respaldos:Region", "")
-        .UseSetting("Respaldos:Bucket", "");
+        .UseSetting("Respaldos:Bucket", "")
+        .UseSetting("Archivos:Directorio", directorio)
+        .ConfigureTestServices(servicios =>
+        {
+            servicios.PostConfigure<OpcionesMeta>(o =>
+            {
+                o.Secreto = o.Verificacion = o.Token = conBase ? Secreto : "";
+                o.Version = "v23.0";
+                o.NumeroId = "101";
+                o.CuentaId = "102";
+                o.Plantilla = "prueba";
+                o.Idioma = "es";
+            });
+            servicios.AddHttpClient<ICanal, MetaCloud>().ConfigurePrimaryHttpMessageHandler(() => Meta);
+        });
+
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+        if (Directory.Exists(directorio)) Directory.Delete(directorio, recursive: true);
+    }
 
     public async Task<HttpClient> Preparar()
     {
@@ -26,6 +53,7 @@ public sealed class Entorno : WebApplicationFactory<Program>
         if (database?.EndsWith("_pruebas", StringComparison.Ordinal) != true)
             throw new InvalidOperationException("Usa una base vacía, con esquema instalado y sufijo _pruebas.");
 
+        conBase = true;
         using var scope = Services.CreateScope();
         var inicial = scope.ServiceProvider.GetRequiredService<Inicializador>();
         var cuenta = new NuevaCuenta(new Cuenta("test.root", "root@example.invalid"), "Pruebas", 1, clave);

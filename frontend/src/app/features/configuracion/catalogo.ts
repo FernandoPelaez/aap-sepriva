@@ -8,6 +8,8 @@ export abstract class Catalogo<T extends { id: number; activo: boolean }> {
 
   protected constructor(private ruta: string) { void this.cargar(); }
 
+  actualizar = () => this.cargar();
+
   protected async cargar() {
     const items = await this.api.get<T[]>('catalogos/' + this.ruta);
     if (items) this.items.set(items);

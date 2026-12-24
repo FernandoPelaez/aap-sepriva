@@ -1,0 +1,82 @@
+<div class="titulo">
+  <h1>WhatsApp</h1>
+  @if (datos()?.configurado) {
+    <span class="estado" [class.activo]="canal.conectado()">{{ canal.conectado() ? 'En tiempo real' : 'Reconectando…' }}</span>
+  }
+  <sp-actualizar [tarea]="actualizar" [ocupado]="cargando()" />
+</div>
+@if (datos()?.configurado === false) {
+  <p role="status">WhatsApp no está configurado. Solicita la conexión del número institucional al administrador.</p>
+}
+@if (!chat() && adjunto(); as pdf) {
+  <div class="pendiente"><sp-icono nombre="archivo" />
+    <span>{{ pdf.name }} · Elige una conversación para revisar y enviar el PDF.</span>
+    <button class="cancelar" (click)="adjunto.set(null)">Cancelar</button>
+  </div>
+}
+<div class="bandeja" [class.abierta]="chat()">
+  <section class="contactos" aria-label="Conversaciones">
+    <form (ngSubmit)="consultar()">
+      <input type="search" placeholder="Nombre o número" name="buscar" aria-label="Buscar conversaciones" [(ngModel)]="buscar">
+      <button type="submit" class="plano" aria-label="Buscar" [disabled]="cargando()"><sp-icono nombre="buscar" /></button>
+    </form>
+    @if (datos(); as lista) {
+      <div class="lista">
+        @for (c of lista.datos.items; track c.id) {
+          <button class="contacto" [attr.aria-pressed]="chat()?.id === c.id" (click)="abrir(c.id)">
+            <strong>{{ c.nombre || '+' + c.telefono }}</strong>
+            <time>{{ c.actividad | date:'dd/MM/yy · HH:mm':'-0700' }}</time>
+            @if (c.nombre) { <small>+{{ c.telefono }}</small> }
+            <span>{{ c.ultimo }}</span>
+            @if (c.pendientes) { <b [attr.aria-label]="c.pendientes + ' sin leer'">{{ c.pendientes }}</b> }
+          </button>
+        } @empty { <p class="vacio">Sin conversaciones para mostrar.</p> }
+      </div>
+      @if (lista.datos.total > lista.datos.tamano) {
+        <sp-paginador [datos]="lista.datos" (cambio)="consultar($event)" />
+      }
+    }
+  </section>
+  @if (chat(); as c) {
+    <section class="conversacion" aria-label="Conversación activa">
+      <div class="cabecera">
+        <button class="plano volver" aria-label="Volver a conversaciones" (click)="abrir()"><sp-icono nombre="volver" /></button>
+        <div><h2>{{ c.nombre || '+' + c.telefono }}</h2>@if (c.nombre) { <small>+{{ c.telefono }}</small> }</div>
+        <sp-menu etiqueta="Opciones de conversación">
+          @if (mensajes()?.pagina !== 1) { <button (click)="mover(1)">Ver últimos mensajes</button> }
+          <button (click)="abrir()">Cerrar conversación</button>
+        </sp-menu>
+      </div>
+      @if (mensajes(); as historial) {
+        @if (historial.total > historial.tamano) {
+          <div class="paginas">
+            <button class="plano" [disabled]="cargando() || historial.pagina * historial.tamano >= historial.total"
+              (click)="mover(historial.pagina + 1)">Anteriores</button>
+            <small>Pág. {{ historial.pagina }}</small>
+            <button class="plano" [disabled]="cargando() || historial.pagina === 1" (click)="mover(historial.pagina - 1)">Recientes</button>
+          </div>
+        }
+        <div #panel class="historial" role="log" tabindex="0" aria-label="Historial de mensajes">
+          @for (m of historial.items; track m.id) {
+            <article [class.propio]="m.estado !== 'recibido'">
+              @if (m.respuestaA) { <blockquote>{{ m.respuestaA }}</blockquote> }
+              <p>{{ m.texto }}</p>
+              @if (m.archivo; as archivo) { <sp-adjunto [medio]="archivo" /> }
+              <footer>
+                <time>{{ m.fecha | date:'dd/MM/yy · HH:mm':'-0700' }}</time>
+                @if (m.estado !== 'recibido') {
+                  <span [class.error]="m.estado === 'error' || m.estado === 'incierto'">{{ estados[m.estado] }}</span>
+                }
+              </footer>
+            </article>
+          }
+        </div>
+      } @else { <p class="vacio">{{ cargando() ? 'Cargando historial…' : 'No se pudo obtener el historial.' }}</p> }
+      @if (puedeEnviar && datos()?.configurado) {
+        <sp-redaccion [chat]="c" [(archivo)]="adjunto" (enviado)="mover(1)" />
+      }
+    </section>
+  } @else {
+    <section class="inicio"><h2>Mensajes</h2><p>Selecciona una conversación para consultar su historial.</p></section>
+  }
+</div>

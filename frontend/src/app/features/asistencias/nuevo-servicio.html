@@ -1,0 +1,14 @@
+<dialog #dialogo aria-labelledby="alta-servicio" (cancel)="guardando() ? $event.preventDefault() : cerrar.emit()">
+  <form #form="ngForm" (ngSubmit)="guardar()">
+    <h2 id="alta-servicio">Registrar nuevo servicio</h2>
+    <label>Clave del servicio<input name="clave" autofocus required maxlength="20" [(ngModel)]="clave" [disabled]="guardando()"></label>
+    <label>Nombre del servicio<input name="nombre" required maxlength="150" [(ngModel)]="nombre" [disabled]="guardando()"></label>
+    @if (error()) { <p role="alert" class="rojo">{{ api.avisos.actual()?.texto || 'No se pudo guardar. Revisa la clave del servicio.' }}</p> }
+    <div class="acciones">
+      <button type="button" class="cancelar" [disabled]="guardando()" (click)="cerrar.emit()">Cancelar</button>
+      <button [disabled]="guardando() || form.invalid || !clave.trim() || !nombre.trim()">
+        {{ guardando() ? 'Guardando…' : 'Registrar servicio' }}
+      </button>
+    </div>
+  </form>
+</dialog>

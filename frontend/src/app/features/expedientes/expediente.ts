@@ -1,3 +1,5 @@
+import { AccionesEmpleado } from '@shared/components/acciones-empleado/acciones-empleado';
+import { Actualizar } from '@shared/components/actualizar/actualizar';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -10,7 +12,7 @@ import { fecha, hoy } from '@shared/utilities/fechas';
 import { Detalle } from './expediente.model';
 
 @Component({
-  selector: 'sp-expediente', imports: [FormsModule, RouterLink, Imagen, ListaAsistencia],
+  selector: 'sp-expediente', imports: [AccionesEmpleado, Actualizar, FormsModule, RouterLink, Imagen, ListaAsistencia],
   templateUrl: './expediente.html', styleUrl: './expediente.scss'
 })
 export class Expediente {
@@ -27,10 +29,30 @@ export class Expediente {
   dia = '';
   motivo = '';
 
-  constructor() { void this.cargar(); }
+  constructor() {
+    const accion = inject(ActivatedRoute).snapshot.queryParamMap.get('accion');
+    void this.cargar().then(() => {
+      const e = this.detalle();
+      if (e && accion === (e.activo ? 'baja' : 'reingreso') && this.permite('empleados.' + accion))
+        this.accion = accion;
+    });
+  }
+
+  actualizar = async () => {
+    await this.cargar();
+    if (this.faltas()) await this.consultarFaltas(this.faltas()?.pagina);
+  };
 
   async cargar() {
-    this.detalle.set(await this.api.get<Detalle>('empleados/' + this.id));
+    const detalle = await this.api.get<Detalle>('empleados/' + this.id);
+    if (detalle) {
+      if (this.accion && this.detalle()?.activo !== detalle.activo) {
+        if (!confirm('Cambió el estado del empleado. ¿Descartar el movimiento pendiente y actualizar?')) return;
+        this.accion = '';
+        this.dia = this.motivo = '';
+      }
+      this.detalle.set(detalle);
+    }
   }
 
   async consultarFaltas(pagina = 1) {

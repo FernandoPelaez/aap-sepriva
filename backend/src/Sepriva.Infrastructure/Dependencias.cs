@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Sepriva.Application.Asistencias;
 using Sepriva.Application.Configuracion;
 using Sepriva.Application.Personal;
 using Sepriva.Application.Seguridad;
@@ -23,6 +24,7 @@ public static class Dependencias
         services.AddScoped<IRespaldos, RespaldosAws>();
         services.AddScoped<IImagenes, ImagenesPrivadas>();
         services.AddSingleton<IExpedientePdf, ExpedientePdf>();
+        services.AddSingleton<IListasPdf, ListasPdf>();
 
         var archivo = config["CodigosPostales:Archivo"];
         if (!string.IsNullOrWhiteSpace(archivo))

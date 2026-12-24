@@ -1,0 +1,32 @@
+@if (archivo(); as pdf) {
+  <div class="revision">
+    <sp-icono nombre="archivo" />
+    <span>{{ pdf.name }} · {{ (pdf.size / 1024).toFixed(0) }} KB</span>
+    <a [href]="vista()" target="_blank" rel="noopener noreferrer">Revisar PDF</a>
+    <button class="plano quitar" aria-label="Quitar PDF" [disabled]="ocupado()" (click)="adjuntar(null)"><sp-icono nombre="cerrar" /></button>
+  </div>
+}
+@if (!abierta()) {
+  <div class="plantilla">
+    <strong>Terminó la ventana de 24 horas.</strong>
+    @if (consultando()) { Consultando plantillas… }
+    @else if (plantilla(); as p) {
+      <p>{{ p.texto }}</p>
+      <label><input type="checkbox" [(ngModel)]="consentimiento" [disabled]="ocupado()"> Confirmo que tengo el consentimiento del contacto para este envío.</label>
+    } @else { Sin plantilla aprobada disponible. Espera un nuevo mensaje del contacto. }
+  </div>
+}
+<div class="barra">
+  @if (documentos.puedeEnviar) {
+    <input #pdf hidden type="file" accept=".pdf,application/pdf" (change)="adjuntar(pdf.files?.item(0) ?? null); pdf.value = ''">
+    <button class="plano" aria-label="Adjuntar PDF" title="Adjuntar PDF" (click)="pdf.click()" [disabled]="ocupado()">
+      <sp-icono nombre="adjuntar" />
+    </button>
+  }
+  @if (abierta()) {
+    <textarea rows="1" aria-label="Mensaje" placeholder="Escribe un mensaje" [maxLength]="limite()"
+      [ngModel]="texto()" (ngModelChange)="modificar($event)" [disabled]="ocupado()"></textarea>
+  }
+  <button (click)="enviar()" [disabled]="!listo()"><sp-icono nombre="enviar" />{{ ocupado() ? 'Procesando…' : 'Enviar' }}</button>
+</div>
+@if (abierta() && texto().length > limite()) { <small role="alert">Reduce el texto a {{ limite() }} caracteres.</small> }

@@ -1,0 +1,18 @@
+:host { margin-left: auto; }
+.campana { position: relative; background: transparent; width: 44px; min-height: 44px; padding: 0; }
+.campana:hover, .campana[aria-expanded=true] { background: #17416d; }
+.campana span {
+  position: absolute; top: 0; right: 0; background: #c52530; border-radius: 20px;
+  min-width: 19px; padding: 2px 4px; font-size: 11px; line-height: 15px;
+}
+section {
+  position: fixed; inset: 66px max(12px, var(--margen)) auto auto; margin: 0;
+  width: min(390px, calc(100vw - 24px)); padding: 16px; white-space: normal; color: var(--texto);
+  max-height: calc(100dvh - 86px); border-radius: 8px; border: 1px solid var(--borde); box-shadow: 0 8px 24px #1029451a;
+}
+.titulo { margin: 0; }
+article { border-top: 1px solid var(--borde); padding: 8px 12px; }
+.nueva { border-left: 3px solid var(--azul); background: #f1f6ff; }
+.abrir { display: grid; text-align: left; width: 100%; gap: 4px; justify-content: stretch; white-space: normal; overflow-wrap: anywhere; color: var(--texto); }
+span, small { font-weight: 400; }
+small { color: var(--muted); }

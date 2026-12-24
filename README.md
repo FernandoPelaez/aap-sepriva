@@ -1,10 +1,10 @@
-# Sepriva Gestión
+# Sepriva
 
-Sistema web para expedientes, movimientos laborales, servicios y listas de asistencia. La interfaz consulta una API de ASP.NET Core que trabaja con el esquema `sepriva` de PostgreSQL. La empresa queda inicializada con el nombre Sepriva. No hay contraseñas, usuarios, permisos asignados, expedientes ni servicios precargados.
+Sistema web para expedientes, movimientos laborales, servicios, listas de asistencia y comunicación institucional por WhatsApp. La interfaz consulta una API de ASP.NET Core que trabaja con el esquema `sepriva` de PostgreSQL. La empresa queda inicializada con el nombre Sepriva. No hay contraseñas, usuarios, permisos asignados, expedientes ni servicios precargados.
 
 **Estado de la entrega.** Compilación y flujo integrado verificados en la nube con datos ficticios. La importación definitiva, las reglas operativas señaladas en [la revisión](docs/validacion-lista.md), la [matriz propuesta](docs/seguridad.md) y el despliegue requieren confirmación. Los respaldos permanecen sin conexión a AWS.
 
-Si ya utilizas Sepriva, sigue la [guía de actualización y consulta postal](docs/actualizacion.md). Conserva la base, las cuentas y el directorio de imágenes existentes. **Antes de iniciar la API actualizada, ejecuta la migración [005_estado_asistencias.sql](database/005_estado_asistencias.sql)** siguiendo esa guía.
+Si ya utilizas Sepriva, sigue la [actualización en Git Bash](docs/actualizacion.md). **Respalda primero la base y la carpeta privada.** Aplica 005 solo si está pendiente y después [006_whatsapp.sql](database/006_whatsapp.sql). Consulta los [nuevos permisos, documentos y configuración de Meta](docs/whatsapp.md).
 
 ## 1. Preparación en Windows
 
@@ -42,7 +42,7 @@ psql -X -U postgres -d sepriva -v ON_ERROR_STOP=1 -v aplicacion=sepriva_app -f .
 psql -X -U postgres -d sepriva -c "SELECT count(*) FROM pg_tables WHERE schemaname='sepriva'"
 ```
 
-Verifica que el resultado sea 12. En una base existente usa la [guía de actualización](docs/actualizacion.md). Los permisos de PostgreSQL de `permisos_runtime.sql` son técnicos y no conceden acceso a ninguna pantalla.
+Verifica que el resultado sea 18. En una base existente usa la [guía de actualización](docs/actualizacion.md). Los permisos de PostgreSQL de `permisos_runtime.sql` son técnicos y no conceden acceso a ninguna pantalla.
 
 ## 3. Configuración local
 
@@ -98,18 +98,20 @@ Set-Location C:\proyecto\app-sepriva\frontend
 npm start
 ```
 
-Abre [Sepriva Gestión](http://127.0.0.1:4200/acceso). Angular envía las solicitudes relativas a `/api` mediante el proxy local. Usa el mismo nombre de host en toda la sesión. El contrato OpenAPI está en [OpenAPI JSON](http://127.0.0.1:5138/openapi/v1.json) con sesión válida en desarrollo o pruebas. En producción se desactiva esa ruta. Para detener ambos procesos usa Ctrl+C en cada terminal y cierra las terminales para liberar las variables.
+Abre [Sepriva](http://127.0.0.1:4200/acceso). Angular envía las solicitudes relativas a `/api` mediante el proxy local. Usa el mismo nombre de host en toda la sesión. El contrato OpenAPI está en [OpenAPI JSON](http://127.0.0.1:5138/openapi/v1.json) con sesión válida en desarrollo o pruebas. En producción se desactiva esa ruta. Para detener ambos procesos usa Ctrl+C en cada terminal y cierra las terminales para liberar las variables.
 
 ## 6. Operación inicial
 
 1. En **Usuarios y seguridad**, una cuenta autorizada crea roles, selecciona permisos y asigna cada cuenta a un solo rol. Cada usuario puede editar sus datos en **Mi cuenta**.
 2. En **Empleados**, busca por número o nombre antes de registrar un alta. Captura los datos personales y, con permiso de edición, la foto. Pulsa **Siguiente**, completa domicilio y fecha de ingreso, y confirma con **Dar de alta**. Puedes volver con **Anterior** sin perder lo capturado.
-3. En el expediente, **Editar expediente** permite revisar los datos personales y el domicilio postal. **Descargar PDF** genera el historial en tamaño carta. Para una baja o un reingreso, abre ese mismo expediente. La antigüedad se calcula desde el último periodo.
+3. Abre los tres puntos del empleado o **Acciones** en el expediente. **Editar expediente** permite revisar los datos personales y el domicilio postal. **Descargar PDF** genera el historial en tamaño carta. Para una baja o un reingreso, abre ese mismo expediente. La antigüedad se calcula desde el último periodo.
 4. En **Configuración → Supervisores**, elige **Agregar supervisor** y busca al empleado activo por nombre o número. En **Servicios**, registra cada clave y nombre con **Registrar servicio** o **Registrar temporal**. Ambos catálogos permiten desactivar y reactivar sus entradas.
 5. Desde **Inicio** o **Asistencias**, pulsa **Registrar asistencia**. Elige fecha, supervisor y clasificación. Con **Agregar servicio** incorpora tantos servicios como necesites. En cada sección elige **Agregar asistencia** o **Registrar falta** y selecciona al empleado. Cada registro se guarda al seleccionarlo y aparece al confirmar el servidor. Una sección vacía se conserva solo en pantalla hasta registrar a la primera persona.
 6. Consulta las pestañas **Diurnas**, **Nocturnas** o **Faltas**. **Continuar lista** recupera los registros de la misma fecha, supervisor y clasificación. **Corregir** requiere motivo y deja constancia en auditoría. Desde un expediente puedes consultar las faltas de todos los periodos del trabajador.
 7. En el menú de usuario de la barra superior encontrarás **Mi cuenta** y **Cerrar sesión**. En pantallas pequeñas, abre los módulos con el botón de menú junto al logotipo.
 8. En **Reportes**, elige el tipo y los filtros. La semana se calcula de lunes a domingo. El intervalo personalizado admite otros cortes.
+9. **Documentos** descarga la lista diurna, la nocturna o el reporte de faltas según la consulta. Para compartir, elige **Enviar por WhatsApp**, selecciona una conversación, revisa el PDF y confirma el envío.
+10. **WhatsApp** reúne conversaciones del número institucional. La campana muestra los avisos personales desde todos los módulos autorizados.
 
 ## 7. Verificación y despliegue
 

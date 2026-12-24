@@ -1,10 +1,11 @@
+import { Actualizar } from '@shared/components/actualizar/actualizar';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '@core/services/api';
 import { Sesion } from '@core/auth/sesion';
 import { Rol } from '../modelos';
 
-@Component({ selector: 'sp-roles', imports: [FormsModule], templateUrl: './roles.html', styleUrl: './roles.scss' })
+@Component({ selector: 'sp-roles', imports: [Actualizar, FormsModule], templateUrl: './roles.html', styleUrl: './roles.scss' })
 export class Roles {
   private readonly api = inject(Api);
   readonly actual = inject(Sesion).perfil()!.rol;
@@ -19,6 +20,8 @@ export class Roles {
     void this.cargar();
     void this.api.get<Record<string, string>>('roles/permisos').then(r => this.catalogo.set(Object.entries(r ?? {})));
   }
+
+  actualizar = () => this.cargar();
 
   async cargar() { this.roles.set(await this.api.get<Rol[]>('roles') ?? []); }
 

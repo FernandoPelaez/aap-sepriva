@@ -10,4 +10,4 @@ bootstrapApplication(App, {
     provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(withInterceptors([errores]))
   ]
-}).catch(() => { document.body.innerText = 'No se pudo iniciar Sepriva Gestión. Actualiza la página.'; });
+}).catch(() => { document.body.innerText = 'No se pudo iniciar Sepriva. Actualiza la página.'; });

@@ -1,4 +1,4 @@
-<h2>Servicios</h2>
+<div class="titulo"><h2>Servicios</h2><sp-actualizar [tarea]="actualizar" [ocupado]="ocupado()" /></div>
 <form class="filtros" #form="ngForm" (ngSubmit)="crear()">
   <label>Clave del servicio<input name="clave" required maxlength="20" [(ngModel)]="clave"></label>
   <label class="largo">Nombre del servicio<input name="nombre" required maxlength="150" [(ngModel)]="nombre"></label>

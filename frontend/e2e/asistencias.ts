@@ -42,6 +42,7 @@ export async function comprobarAsistencias(page: Page, folio: string, guardia: s
   const hoy = await campo('Fecha').inputValue();
   const agregar = async (clave: string, buscar = clave) => {
     await boton('Agregar servicio').click();
+    await boton('Seleccionar servicio existente').click();
     await campo('Buscar servicio').fill(buscar);
     await page.getByRole('button', { name: new RegExp(clave) }).click();
     await expect(grupo(clave)).toBeVisible();
@@ -66,6 +67,21 @@ export async function comprobarAsistencias(page: Page, folio: string, guardia: s
   await elegir(principal, guardia, true);
   await expect(estado('Asistencia')).toHaveCount(2);
   await expect(estado('Falta')).toHaveCount(0);
+  const nuevo = 'U-' + folio;
+  await boton('Agregar servicio').click();
+  await boton('Registrar nuevo servicio').click();
+  await campo('Clave del servicio').fill(principal);
+  await campo('Nombre del servicio').fill('Servicio desde lista');
+  await boton('Registrar servicio').click();
+  await expect(page.getByRole('dialog').getByRole('alert')).toBeVisible();
+  await campo('Clave del servicio').fill(nuevo);
+  await boton('Registrar servicio').click();
+  await expect(grupo(nuevo)).toBeVisible();
+  await expect(campo('Fecha')).toHaveValue(hoy);
+  await expect(estado('Asistencia')).toHaveCount(2);
+  await grupo(nuevo).getByRole('button', { name: 'Retirar servicio' }).click();
+  await agregar(nuevo);
+  await grupo(nuevo).getByRole('button', { name: 'Retirar servicio' }).click();
   await agregar(temporal, 'auxiliar');
   await elegir(temporal, '001' + folio, true);
   await expect(estado('Falta')).toHaveCount(1);
@@ -92,6 +108,9 @@ export async function comprobarAsistencias(page: Page, folio: string, guardia: s
   await expect(campo('Fecha')).toHaveValue('2020-02-01');
   await boton('Faltas').click();
   await expect(campo('Empleado')).toHaveValue('001' + folio);
+  await boton('Actualizar').click();
+  await expect(campo('Empleado')).toHaveValue('001' + folio);
+  await expect(boton('Faltas')).toHaveAttribute('aria-pressed', 'true');
   await boton('Continuar lista').click();
   await expect(page.locator('.resumen b')).toHaveText(['2', '2', '1']);
   await elegir(temporal, responsable);
@@ -120,7 +139,8 @@ export async function comprobarAsistencias(page: Page, folio: string, guardia: s
   await enlace('Empleados').click();
   await campo('Buscar empleado').fill('001' + folio);
   await boton('Buscar').click();
-  await page.getByRole('row').filter({ hasText: guardia }).getByRole('link', { name: 'Consultar' }).click();
+  await page.getByRole('row').filter({ hasText: guardia }).getByRole('button', { name: /Acciones del empleado/ }).press('Enter');
+  await enlace('Consultar expediente').click();
   await boton('Consultar historial de faltas').click();
   await expect(estado('Falta')).toHaveCount(2);
 }

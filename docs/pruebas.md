@@ -109,8 +109,14 @@ El navegador cubre acceso, dos altas ficticias, fotografía sintética, navegaci
 
 Se abrieron cuatro PDF descargados por Chromium con datos ficticios. Se comprobaron las dimensiones de 612 × 792 puntos, el texto seleccionable, acentos y Ñ, la fotografía de prueba, el emblema, la numeración y los márgenes. Los ejemplos de 1, 10 y 29 periodos ocuparon respectivamente 1, 2 y 3 páginas. Se verificó que el expediente no pudiera descargarse sin sesión (401) ni sin permiso (403) y que una generación autorizada produjera un evento de auditoría. La prueba de PDF en .NET vuelve a abrir un documento con texto histórico largo y verifica cada página carta.
 
+### Documentos, WhatsApp y notificaciones
+
+La prueba SQL comprueba además claves externas, estados y duplicados de comunicación. La prueba de flujo en .NET genera los tres PDF, comprueba permisos y usa un transporte HTTP en memoria con la implementación real del cliente de Meta. Verifica el reto, firma incorrecta, webhooks simultáneos, lectura independiente, archivos privados, estados fuera de orden, solicitudes repetidas, consentimiento, errores y resultados sin confirmación. Las pruebas de contenido comprueban mensajes sin visor y tipos de medios.
+
+Playwright prueba la contraseña con teclado, los menús del expediente, el rechazo de una clave duplicada, el alta de un servicio sin perder la lista y la conservación de filtros. `whatsapp.spec.ts` intercepta la API y el WebSocket del navegador para probar el flujo en móvil sin credenciales. Para un recorrido con SignalR y PostgreSQL reales, utiliza únicamente un entorno aislado, envía eventos de prueba firmados al webhook y confirma que, al desconectar el WebSocket y volver a conectarlo, la campana y el historial se ponen al día. Intercepta la salida a Meta en las pruebas. El ensayo oficial requiere el número de prueba, las credenciales, los permisos y el webhook HTTPS descritos en [WhatsApp](whatsapp.md).
+
 ## 4. Límites de la verificación
 
 La ejecución se realizó en Linux con el SDK 10.0.405, PostgreSQL aislado y Chromium del sistema. El ejecutor de xUnit usó un directorio temporal privado para sus resultados. El proxy de la nube bloqueó el acceso directo a Postali. No se adjuntan binarios, registros, capturas ni directorios generados.
 
-No se ha probado la carga definitiva, la ejecución en Windows, la provisión de AWS, una restauración real, el rendimiento bajo carga sostenida ni una auditoría de seguridad externa. La interacción manual con todos los campos de perfiles, imágenes y administración no está cubierta por el recorrido de navegador. Antes de usar datos reales se deben revisar esos flujos, la retención y la disponibilidad de respaldos.
+No se ha probado la carga definitiva, la ejecución en Windows, la provisión de AWS, una restauración de datos operativos, la entrega real de Meta, el rendimiento bajo carga sostenida ni una auditoría de seguridad externa. La interacción manual con todos los campos de perfiles, imágenes y administración no está cubierta por el recorrido de navegador. Antes de usar datos reales se deben revisar esos flujos, la retención y la disponibilidad de respaldos.

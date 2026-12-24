@@ -17,8 +17,16 @@
         </td>
         @if (editable() || reanudable()) {
           <td class="operaciones">
-            @if (reanudable()) { <button class="plano" (click)="continuar.emit(a)">Continuar lista</button> }
-            @if (editable()) { <button class="plano" (click)="corregir.emit(a)">Corregir</button> }
+            @if (reanudable() && editable()) {
+              <sp-menu [etiqueta]="'Acciones de ' + a.empleado + ' en ' + a.claveServicio">
+                <button (click)="continuar.emit(a)">Continuar lista</button>
+                <button (click)="corregir.emit(a)">Corregir</button>
+              </sp-menu>
+            } @else if (reanudable()) {
+              <button class="plano" (click)="continuar.emit(a)">Continuar lista</button>
+            } @else {
+              <button class="plano" (click)="corregir.emit(a)">Corregir</button>
+            }
           </td>
         }
       </tr>

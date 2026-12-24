@@ -1,10 +1,11 @@
+import { Visor } from '@shared/components/visor/visor';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Sesion } from './sesion';
 
 @Component({
   selector: 'sp-acceso',
-  imports: [FormsModule],
+  imports: [Visor, FormsModule],
   templateUrl: './acceso.html',
   styleUrl: './acceso.scss'
 })

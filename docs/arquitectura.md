@@ -18,9 +18,9 @@
 
 | Ubicación | Responsabilidad |
 | --- | --- |
-| `backend/src/Sepriva.Domain` | Los 12 modelos, 3 enumeraciones y 2 lecturas suministrados, además de reglas laborales puras. |
+| `backend/src/Sepriva.Domain` | Modelos de personal y comunicación, proyecciones, enumeraciones, reglas laborales y transiciones de entrega. |
 | `backend/src/Sepriva.Application` | Casos de uso, DTO, validaciones, consultas LINQ, operaciones autorizables e interfaces de persistencia, imágenes y respaldos. |
-| `backend/src/Sepriva.Infrastructure` | DbContext, 14 configuraciones de mapeo, transacciones, almacenamiento privado, protección de contraseñas y adaptador de AWS. |
+| `backend/src/Sepriva.Infrastructure` | DbContext, mapeos de las tablas y vistas, transacciones, almacenamiento privado, protección de contraseñas, documentos, clientes de Meta y adaptador de AWS. |
 | `backend/src/Sepriva.Api` | Controladores por módulo, cookies, permisos, protección CSRF, rate limiting, composición y tratamiento de errores. |
 | `backend/tests` | Proyectos separados para reglas unitarias e integración con PostgreSQL real. |
 | `frontend/src/app` | Núcleo HTTP y sesión, estructura de navegación, componentes compartidos y páginas con carga diferida. |
@@ -30,7 +30,7 @@ La aplicación es un monolito modular. Domain no depende del proveedor de datos.
 
 ## PostgreSQL
 
-El archivo consolidado coincide byte a byte con los cuatro scripts del ZIP, su cabecera y los delimitadores de transacción. Ambos métodos de instalación produjeron DDL equivalente. Se conserva únicamente el instalador modular. El esquema contiene 12 tablas, 2 vistas, 5 funciones, 6 triggers y 36 índices contando los asociados a restricciones. Se comprobaron 68 columnas de tablas y 25 de vistas.
+El instalador modular prepara 18 tablas y 2 vistas. Las seis tablas de comunicación y sus permisos técnicos están en `database/modulos`. La instalación nueva y la migración 006 incluyen los mismos módulos. El despliegue en una base existente se describe en la [guía de actualización](actualizacion.md).
 
 La única estrategia de evolución son scripts SQL numerados revisados y ejecutados en orden por la cuenta de instalación. La API no llama a `EnsureCreated` o `Migrate`. No hay tablas para migraciones EF, reportes, sesiones ni respaldos. `database/permisos_runtime.sql` solo otorga privilegios sobre objetos existentes. Mantener el historial de versiones de despliegue fuera del esquema. Una modificación de diseño requiere revisión antes de añadir otra versión.
 
@@ -55,6 +55,16 @@ Los mapeos declaran esquema y nombres explícitos, identidad BIGINT, identificad
 
 `DescargaExpediente` reutiliza la consulta autorizada, la fecha civil, la lectura de imágenes privadas y el historial existente. El adaptador `ExpedientePdf` compone el documento en memoria con texto seleccionable, separación de secciones y repetición del encabezado al continuar una tabla. El archivo `Documentos/emblema.png` reproduce el SVG de `frontend/src/assets/emblema.svg` a 220 píxeles de ancho y se incrusta en el ensamblado. El logotipo configurado por la empresa tiene prioridad.
 
+La clase compartida `HojaCarta` prepara el encabezado institucional, fuentes, tamaño, logotipo y paginación. `DescargaListas` usa el filtro de la consulta de asistencias sin la paginación de pantalla. `ListasPdf` agrupa por servicio y repite encabezados en cada página.
+
+## Comunicación
+
+La API autentica cada consulta, envío y descarga. Solo el webhook recibe llamadas de Meta sin sesión. El reto usa el token de verificación y las entradas requieren una firma válida. `EventoMeta` traduce los eventos de la cuenta y el número configurados. `Recepcion` confirma el lote después de persistir mensajes, archivos pendientes, destinatarios, estados y auditoría. La unicidad de los identificadores y las transacciones locales reintentables cubren recepciones concurrentes.
+
+`Envios` reserva la solicitud en una transacción antes de contactar a Meta. La confirmación usa otra transacción, que incorpora los eventos ya recibidos. El cliente `MetaCloud` realiza solo las llamadas solicitadas y no reenvía publicaciones inciertas. `TrabajadorMedios` reserva un elemento de la cola, libera la transacción antes de descargarlo y guarda el contenido privado mediante `IArchivosWa`. Una reserva abandonada caduca en cinco minutos.
+
+`CentroWa` y el cliente oficial de SignalR comunican cambios de información mediante WebSockets. Angular vuelve a consultar la API al reconectar. El histórico de entrega de Meta se separa de las lecturas de mensajes y avisos de cada usuario. Ver [configuración y límites](whatsapp.md).
+
 ## Versiones y dependencias
 
 | Componente | Selección y motivo |
@@ -62,6 +72,7 @@ Los mapeos declaran esquema y nombres explícitos, identidad BIGINT, identificad
 | .NET y ASP.NET Core 10 LTS | SDK de verificación 10.0.405 y runtime 10.0.16. La rama 10 ofrece soporte de largo plazo. |
 | Entity Framework Core y Relational 10.0.16, Npgsql EF 10.0.4 | Consultas parametrizadas, transacciones y tipos del esquema PostgreSQL. Mismo nivel mayor del ORM y el proveedor. |
 | PostgreSQL 17.12 | Rama mantenida, probada con `btree_gist` 1.7 para la exclusión de periodos. |
+| `@microsoft/signalr` 10.0.11 | Cliente oficial para la conexión autenticada con ASP.NET Core SignalR. |
 | Microsoft.AspNetCore.OpenApi | Contrato JSON nativo del API. Cookies, antiforgery, PasswordHasher, límites de peticiones y memoria caché usan la plataforma ASP.NET Core. |
 | AWSSDK.StepFunctions y AWSSDK.S3 | Clientes oficiales para solicitar, verificar y descargar respaldos sin claves incrustadas. |
 | [PDFsharp 6.2.4](https://www.nuget.org/packages/PDFsharp/6.2.4) | Biblioteca de empira, edición multiplataforma con destino nativo `net10.0` y licencia MIT para esta versión. No inicia un navegador ni requiere un servicio externo. Revisar cambios de licencia, mantenimiento y compatibilidad antes de actualizar. |

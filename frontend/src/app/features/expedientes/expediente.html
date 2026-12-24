@@ -4,16 +4,10 @@
     <div><h1>{{ e.datos.nombreCompleto }}</h1><p>Núm. {{ e.numeroEmpleado }} · ID {{ e.id }} ·
       <span class="estado" [class]="e.activo ? 'verde' : 'rojo'">{{ e.activo ? 'Activo' : 'Inactivo' }}</span></p></div>
     <div class="acciones">
-      @if (permite('expedientes.consultar')) {
-        <a class="boton" [href]="'/api/empleados/' + e.id + '/pdf'" download>Descargar PDF</a>
-      }
-      @if (permite('expedientes.editar')) {
-        <a class="boton" [routerLink]="['/empleados/editar', e.id]">Editar expediente</a>
-      }
-      @if (e.activo && permite('empleados.baja')) {
-        <button class="peligro" (click)="accion = 'baja'">Dar de baja</button>
-      } @else if (!e.activo && permite('empleados.reingreso')) {
-        <button (click)="accion = 'reingreso'">Registrar reingreso</button>
+      <sp-actualizar [tarea]="actualizar" [ocupado]="ocupado() || consultando()" />
+      @if (!accion) {
+        <sp-acciones-empleado [id]="e.id" [numero]="e.numeroEmpleado" [activo]="e.activo"
+          [expediente]="true" (accion)="accion = $event" />
       }
     </div>
   </div>

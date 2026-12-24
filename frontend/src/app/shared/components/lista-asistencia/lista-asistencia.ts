@@ -1,11 +1,12 @@
 import { Component, input, output } from '@angular/core';
 import { Pagina, Presencia } from '@shared/models/comunes';
 import { fecha } from '@shared/utilities/fechas';
+import { Menu } from '../menu/menu';
 import { Paginador } from '../paginador/paginador';
 
 @Component({
   selector: 'sp-lista-asistencia',
-  imports: [Paginador],
+  imports: [Paginador, Menu],
   templateUrl: './lista-asistencia.html',
   styleUrl: './lista-asistencia.scss'
 })
